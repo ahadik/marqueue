@@ -163,6 +163,42 @@ const Empty = styled.p`
   margin: 0;
 `;
 
+const InviteBox = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+`;
+
+const InviteLink = styled.div`
+  flex: 1;
+  padding: 12px 16px;
+  background: ${theme.bgCard};
+  border: 1px solid ${theme.border};
+  border-radius: ${theme.radius};
+  color: ${theme.textMuted};
+  font-size: 13px;
+  font-family: monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const CopyBtn = styled.button`
+  padding: 12px 20px;
+  border-radius: ${theme.radius};
+  border: 1px solid ${theme.border};
+  background: transparent;
+  color: ${theme.text};
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+  &:hover {
+    background: ${theme.bgCard};
+  }
+`;
+
 function UserAvatar({ photoURL, displayName }) {
   if (photoURL) return <Avatar src={photoURL} alt={displayName} />;
   return (
@@ -179,6 +215,18 @@ export default function Friends() {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  const inviteLink = user
+    ? `${window.location.origin}/add/${user.uid}`
+    : '';
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(inviteLink).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   const handleSend = async (e) => {
     e.preventDefault();
@@ -198,6 +246,14 @@ export default function Friends() {
   return (
     <Page>
       <PageTitle>Friends</PageTitle>
+
+      <Section>
+        <SectionTitle>Your Invite Link</SectionTitle>
+        <InviteBox>
+          <InviteLink title={inviteLink}>{inviteLink}</InviteLink>
+          <CopyBtn onClick={handleCopy}>{copied ? 'Copied!' : 'Copy'}</CopyBtn>
+        </InviteBox>
+      </Section>
 
       <Section>
         <SectionTitle>Add a Friend</SectionTitle>
