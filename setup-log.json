@@ -1,0 +1,10 @@
+{
+  "app_id": "marqueue",
+  "app_name": "Marqueue",
+  "domain": "https://marqueue.zach.coffee",
+  "github_repo": "github.com/zachtemkin/marqueue",
+  "host": "localhost",
+  "port": "3101",
+  "author": "zach",
+  "created_on": "Fri Mar 20 15:04:48 UTC 2026"
+}
