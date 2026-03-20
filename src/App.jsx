@@ -1,18 +1,79 @@
-import React from "react";
-import styled from "styled-components";
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { MovieListProvider } from './contexts/MovieListContext';
+import Header from './components/Header';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import MyLists from './pages/MyLists';
+import Friends from './pages/Friends';
+import Compare from './pages/Compare';
 
-const Page = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  font-size: 24px;
-  color: #333;
-`;
-
-function App() {
-  return <Page>Hello from Marqueue!</Page>;
+function PrivateLayout({ children }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return (
+    <>
+      <Header />
+      {children}
+    </>
+  );
 }
 
-export default App;
+function AppRoutes() {
+  const { user } = useAuth();
 
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={user ? <Navigate to="/" replace /> : <Login />}
+      />
+      <Route
+        path="/"
+        element={
+          <PrivateLayout>
+            <Home />
+          </PrivateLayout>
+        }
+      />
+      <Route
+        path="/lists"
+        element={
+          <PrivateLayout>
+            <MyLists />
+          </PrivateLayout>
+        }
+      />
+      <Route
+        path="/friends"
+        element={
+          <PrivateLayout>
+            <Friends />
+          </PrivateLayout>
+        }
+      />
+      <Route
+        path="/compare/:friendId"
+        element={
+          <PrivateLayout>
+            <Compare />
+          </PrivateLayout>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <MovieListProvider>
+          <AppRoutes />
+        </MovieListProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
