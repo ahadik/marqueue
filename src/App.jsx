@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import MyLists from './pages/MyLists';
 import Friends from './pages/Friends';
 import Compare from './pages/Compare';
+import AddFriend from './pages/AddFriend';
 
 function PrivateLayout({ children }) {
   const { user } = useAuth();
@@ -61,6 +62,7 @@ function AppRoutes() {
           </PrivateLayout>
         }
       />
+      <Route path="/add/:uid" element={<AddFriend />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

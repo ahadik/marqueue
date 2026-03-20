@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
@@ -117,6 +117,7 @@ const ErrorMsg = styled.p`
 export default function Login() {
   const { signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -125,7 +126,7 @@ export default function Login() {
     setError('');
     try {
       await signInWithGoogle();
-      navigate('/');
+      navigate(searchParams.get('next') || '/');
     } catch (err) {
       setError('Sign in failed. Please try again.');
     } finally {

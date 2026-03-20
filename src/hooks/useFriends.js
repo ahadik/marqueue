@@ -60,29 +60,18 @@ export function useFriends(userId) {
     return unsub;
   }, [userId]);
 
-  const sendFriendRequest = async (email) => {
-    // Look up user by email
-    const usersSnap = await getDocs(
-      query(collection(db, 'users'), where('email', '==', email.trim()))
-    );
-    if (usersSnap.empty) throw new Error('No user found with that email.');
-
-    const targetDoc = usersSnap.docs[0];
-    const target = { uid: targetDoc.id, ...targetDoc.data() };
-
+  const _buildAndSendRequest = async (target) => {
     if (target.uid === userId) throw new Error("You can't add yourself.");
 
-    // Check for existing request
     const existingSnap = await getDocs(
       query(
         collection(db, 'friendRequests'),
         where('participants', 'array-contains', userId)
       )
     );
-    const existing = existingSnap.docs.find((d) => {
-      const data = d.data();
-      return data.participants.includes(target.uid);
-    });
+    const existing = existingSnap.docs.find((d) =>
+      d.data().participants.includes(target.uid)
+    );
     if (existing) throw new Error('Friend request already exists.');
 
     const mySnap = await getDoc(doc(db, 'users', userId));
@@ -105,6 +94,26 @@ export function useFriends(userId) {
     return target;
   };
 
+  const sendFriendRequest = async (email) => {
+    // Look up user by email
+    const usersSnap = await getDocs(
+      query(collection(db, 'users'), where('email', '==', email.trim()))
+    );
+    if (usersSnap.empty) throw new Error('No user found with that email.');
+
+    const targetDoc = usersSnap.docs[0];
+    const target = { uid: targetDoc.id, ...targetDoc.data() };
+
+    return _buildAndSendRequest(target);
+  };
+
+  const sendFriendRequestByUid = async (uid) => {
+    const targetSnap = await getDoc(doc(db, 'users', uid));
+    if (!targetSnap.exists()) throw new Error('User not found.');
+    const target = { uid: targetSnap.id, ...targetSnap.data() };
+    return _buildAndSendRequest(target);
+  };
+
   const acceptRequest = async (requestId) => {
     await updateDoc(doc(db, 'friendRequests', requestId), {
       status: 'accepted',
@@ -121,6 +130,7 @@ export function useFriends(userId) {
     pendingSent,
     loading,
     sendFriendRequest,
+    sendFriendRequestByUid,
     acceptRequest,
     declineRequest,
   };
