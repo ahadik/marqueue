@@ -12,10 +12,12 @@ const Page = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   color: ${theme.text};
-  margin: 0 0 32px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 40px;
 `;
 
 const Section = styled.section`
@@ -23,59 +25,69 @@ const Section = styled.section`
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 700;
   color: ${theme.textMuted};
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin: 0 0 16px;
+  letter-spacing: 0.18em;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid ${theme.border};
 `;
 
 const AddFriendRow = styled.div`
   display: flex;
-  gap: 8px;
+  gap: 0;
 `;
 
 const Input = styled.input`
   flex: 1;
-  padding: 12px 16px;
+  padding: 10px 14px;
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
-  border-radius: ${theme.radius};
+  border-right: none;
   color: ${theme.text};
-  font-size: 14px;
+  font-size: 12px;
+  font-family: ${theme.font};
   outline: none;
   &::placeholder {
     color: ${theme.textMuted};
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   &:focus {
-    border-color: ${theme.accent};
+    background: ${theme.bg};
   }
 `;
 
 const Btn = styled.button`
-  padding: 12px 20px;
-  border-radius: ${theme.radius};
-  border: none;
-  background: ${theme.accent};
+  padding: 10px 18px;
+  border: 1px solid ${theme.border};
+  background: ${theme.text};
   color: ${theme.bg};
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.15s;
+  transition: opacity 0.1s;
   &:hover {
-    opacity: 0.9;
+    opacity: 0.8;
   }
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: default;
   }
 `;
 
 const FeedbackMsg = styled.p`
-  margin: 10px 0 0;
-  font-size: 13px;
+  margin: 8px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: ${(p) => (p.$error ? theme.danger : theme.seen)};
 `;
 
@@ -83,32 +95,30 @@ const FriendItem = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
-  border-radius: ${theme.radius};
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 `;
 
 const Avatar = styled.img`
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid ${theme.border};
+  width: 32px;
+  height: 32px;
+  border: 1px solid ${theme.border};
+  display: block;
   flex-shrink: 0;
 `;
 
 const AvatarFallback = styled.div`
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 12px;
   flex-shrink: 0;
 `;
 
@@ -118,84 +128,97 @@ const FriendInfo = styled.div`
 `;
 
 const FriendName = styled.div`
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   color: ${theme.text};
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 `;
 
 const FriendEmail = styled.div`
-  font-size: 12px;
+  font-size: 10px;
   color: ${theme.textMuted};
+  letter-spacing: 0.04em;
 `;
 
 const ActionRow = styled.div`
   display: flex;
-  gap: 6px;
+  gap: 4px;
 `;
 
 const SmallBtn = styled.button`
-  padding: 6px 12px;
-  border-radius: ${theme.radiusSm};
+  padding: 4px 10px;
   border: 1px solid ${(p) => p.$borderColor || theme.border};
   background: ${(p) => p.$bg || 'transparent'};
   color: ${(p) => p.$color || theme.text};
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity 0.1s;
   &:hover {
-    opacity: 0.8;
+    opacity: 0.7;
   }
 `;
 
 const PendingBadge = styled.span`
-  font-size: 11px;
+  font-size: 9px;
   padding: 2px 8px;
-  border-radius: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
   background: ${theme.watchlistBg};
   color: ${theme.watchlist};
-  font-weight: 600;
+  border: 1px solid ${theme.watchlist};
 `;
 
 const Empty = styled.p`
   color: ${theme.textMuted};
-  font-size: 14px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin: 0;
+  line-height: 2;
 `;
 
 const InviteBox = styled.div`
   display: flex;
-  gap: 8px;
-  align-items: center;
+  gap: 0;
+  align-items: stretch;
 `;
 
 const InviteLink = styled.div`
   flex: 1;
-  padding: 12px 16px;
+  padding: 10px 14px;
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
-  border-radius: ${theme.radius};
+  border-right: none;
   color: ${theme.textMuted};
-  font-size: 13px;
-  font-family: monospace;
+  font-size: 11px;
+  font-family: ${theme.font};
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
 
 const CopyBtn = styled.button`
-  padding: 12px 20px;
-  border-radius: ${theme.radius};
+  padding: 10px 18px;
   border: 1px solid ${theme.border};
   background: transparent;
   color: ${theme.text};
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s;
+  transition: background 0.1s, color 0.1s;
   &:hover {
-    background: ${theme.bgCard};
+    background: ${theme.text};
+    color: ${theme.bg};
   }
 `;
 
@@ -235,7 +258,7 @@ export default function Friends() {
     try {
       const target = await sendFriendRequest(email.trim());
       setEmail('');
-      setFeedback({ ok: true, msg: `Request sent to ${target.displayName}!` });
+      setFeedback({ ok: true, msg: `Request sent to ${target.displayName}` });
     } catch (err) {
       setFeedback({ ok: false, msg: err.message });
     } finally {
@@ -248,26 +271,26 @@ export default function Friends() {
       <PageTitle>Friends</PageTitle>
 
       <Section>
-        <SectionTitle>Your Invite Link</SectionTitle>
+        <SectionTitle>Invite Link</SectionTitle>
         <InviteBox>
           <InviteLink title={inviteLink}>{inviteLink}</InviteLink>
-          <CopyBtn onClick={handleCopy}>{copied ? 'Copied!' : 'Copy'}</CopyBtn>
+          <CopyBtn onClick={handleCopy}>{copied ? 'Copied' : 'Copy'}</CopyBtn>
         </InviteBox>
       </Section>
 
       <Section>
-        <SectionTitle>Add a Friend</SectionTitle>
+        <SectionTitle>Add by Email</SectionTitle>
         <form onSubmit={handleSend}>
           <AddFriendRow>
             <Input
               type="email"
-              placeholder="Enter their email address…"
+              placeholder="Email address…"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
             <Btn type="submit" disabled={sending || !email.trim()}>
-              {sending ? 'Sending…' : 'Send Request'}
+              {sending ? 'Sending…' : 'Send'}
             </Btn>
           </AddFriendRow>
         </form>
@@ -278,7 +301,7 @@ export default function Friends() {
 
       {pendingReceived.length > 0 && (
         <Section>
-          <SectionTitle>Pending Requests</SectionTitle>
+          <SectionTitle>Pending — Incoming</SectionTitle>
           {pendingReceived.map((req) => (
             <FriendItem key={req.id}>
               <UserAvatar
@@ -289,7 +312,7 @@ export default function Friends() {
                 <FriendName>{req.fromDisplayName}</FriendName>
                 <FriendEmail>{req.fromEmail}</FriendEmail>
               </FriendInfo>
-              <PendingBadge>Wants to connect</PendingBadge>
+              <PendingBadge>Request</PendingBadge>
               <ActionRow>
                 <SmallBtn
                   $bg={theme.seenBg}
@@ -315,7 +338,7 @@ export default function Friends() {
 
       {pendingSent.length > 0 && (
         <Section>
-          <SectionTitle>Sent Requests</SectionTitle>
+          <SectionTitle>Pending — Sent</SectionTitle>
           {pendingSent.map((req) => (
             <FriendItem key={req.id}>
               <UserAvatar
@@ -333,9 +356,9 @@ export default function Friends() {
       )}
 
       <Section>
-        <SectionTitle>Your Friends ({friends.length})</SectionTitle>
+        <SectionTitle>Friends — {friends.length}</SectionTitle>
         {friends.length === 0 ? (
-          <Empty>No friends yet — add someone above to get started!</Empty>
+          <Empty>No friends yet — add someone above.</Empty>
         ) : (
           friends.map((friend) => (
             <FriendItem key={friend.uid}>
@@ -353,7 +376,7 @@ export default function Friends() {
                 $borderColor={theme.watchlist}
                 onClick={() => navigate(`/compare/${friend.uid}`)}
               >
-                Compare Lists →
+                Compare →
               </SmallBtn>
             </FriendItem>
           ))

@@ -13,32 +13,39 @@ const Page = styled.div`
   padding: 24px;
 `;
 
-const Card = styled.div`
+const Panel = styled.div`
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
-  border-radius: 20px;
   padding: 48px 40px;
-  max-width: 400px;
+  max-width: 360px;
   width: 100%;
-  text-align: center;
 `;
 
 const Logo = styled.h1`
-  font-size: 36px;
-  font-weight: 900;
-  color: ${theme.accent};
-  margin: 0 0 8px;
-  letter-spacing: -1px;
+  font-size: 22px;
+  font-weight: 700;
+  color: ${theme.text};
+  margin: 0 0 4px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   span {
-    color: ${theme.text};
+    color: ${theme.accent};
   }
 `;
 
 const Tagline = styled.p`
   color: ${theme.textMuted};
-  font-size: 15px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin: 0 0 40px;
-  line-height: 1.5;
+  line-height: 2;
+`;
+
+const Divider = styled.hr`
+  border: none;
+  border-top: 1px solid ${theme.borderMuted};
+  margin: 0 0 24px;
 `;
 
 const Features = styled.ul`
@@ -47,48 +54,55 @@ const Features = styled.ul`
   margin: 0 0 40px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  text-align: left;
+  gap: 10px;
 `;
 
 const Feature = styled.li`
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 10px;
   color: ${theme.textMuted};
-  font-size: 14px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
 
-  span:first-child {
-    font-size: 20px;
+  &::before {
+    content: '—';
+    color: ${theme.accent};
+    flex-shrink: 0;
   }
 `;
 
 const GoogleBtn = styled.button`
   width: 100%;
-  padding: 14px 20px;
-  border-radius: ${theme.radius};
+  padding: 12px 20px;
   border: 1px solid ${theme.border};
-  background: white;
-  color: #1f1f1f;
-  font-size: 15px;
-  font-weight: 600;
+  background: ${theme.bg};
+  color: ${theme.text};
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  transition: opacity 0.15s;
+  transition: background 0.1s, color 0.1s;
   &:hover {
-    opacity: 0.9;
+    background: ${theme.text};
+    color: ${theme.bg};
   }
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: default;
   }
 `;
 
 const GoogleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48">
+  <svg width="16" height="16" viewBox="0 0 48 48">
     <path
       fill="#EA4335"
       d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -110,7 +124,9 @@ const GoogleIcon = () => (
 
 const ErrorMsg = styled.p`
   color: ${theme.danger};
-  font-size: 13px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin: 12px 0 0;
 `;
 
@@ -136,28 +152,20 @@ export default function Login() {
 
   return (
     <Page>
-      <Card>
+      <Panel>
         <Logo>
           Mar<span>queue</span>
         </Logo>
         <Tagline>
-          Track what you&apos;ve seen, plan what&apos;s next, and see what your
-          friends are watching.
+          Track films. Share lists. Find what to watch next.
         </Tagline>
 
+        <Divider />
+
         <Features>
-          <Feature>
-            <span>🎬</span>
-            <span>Search millions of movies from TMDB</span>
-          </Feature>
-          <Feature>
-            <span>✅</span>
-            <span>Track seen movies and build your watchlist</span>
-          </Feature>
-          <Feature>
-            <span>👥</span>
-            <span>Compare lists with friends to pick what to watch</span>
-          </Feature>
+          <Feature>Search millions of films from TMDB</Feature>
+          <Feature>Track seen films and build your queue</Feature>
+          <Feature>Compare lists with friends</Feature>
         </Features>
 
         <GoogleBtn onClick={handleSignIn} disabled={loading}>
@@ -166,7 +174,7 @@ export default function Login() {
         </GoogleBtn>
 
         {error && <ErrorMsg>{error}</ErrorMsg>}
-      </Card>
+      </Panel>
     </Page>
   );
 }

@@ -18,7 +18,10 @@ const BackBtn = styled.button`
   border: none;
   color: ${theme.textMuted};
   cursor: pointer;
-  font-size: 14px;
+  font-size: 10px;
+  font-family: ${theme.font};
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   padding: 0;
   margin-bottom: 24px;
   display: flex;
@@ -30,57 +33,64 @@ const BackBtn = styled.button`
 `;
 
 const PageTitle = styled.h1`
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   color: ${theme.text};
-  margin: 0 0 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 0 0 4px;
 `;
 
 const Subtitle = styled.p`
-  font-size: 14px;
+  font-size: 10px;
   color: ${theme.textMuted};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin: 0 0 40px;
+  line-height: 1.8;
 `;
 
 const Section = styled.section`
-  margin-bottom: 48px;
+  margin-bottom: 40px;
 `;
 
 const SectionHeader = styled.div`
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
-  margin-bottom: 20px;
-`;
-
-const SectionIcon = styled.span`
-  font-size: 24px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid ${theme.border};
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 16px;
+  font-size: 10px;
   font-weight: 700;
-  color: ${theme.text};
+  color: ${theme.textMuted};
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   margin: 0;
 `;
 
-const SectionDesc = styled.p`
-  font-size: 13px;
+const SectionCount = styled.span`
+  font-size: 10px;
   color: ${theme.textMuted};
-  margin: 2px 0 0;
 `;
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1px;
+  border: 1px solid ${theme.border};
 `;
 
 const MovieCard = styled.div`
   background: ${theme.bgCard};
-  border-radius: ${theme.radius};
   overflow: hidden;
-  border: 1px solid ${theme.border};
+  transition: background 0.1s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
 `;
 
 const Poster = styled.img`
@@ -98,34 +108,42 @@ const NoPoster = styled.div`
   align-items: center;
   justify-content: center;
   color: ${theme.textMuted};
-  font-size: 12px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   padding: 12px;
   text-align: center;
   box-sizing: border-box;
 `;
 
 const MovieTitle = styled.div`
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 6px 8px;
+  font-size: 9px;
+  font-weight: 700;
   color: ${theme.text};
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.4;
+  border-top: 1px solid ${theme.border};
 `;
 
 const Divider = styled.hr`
   border: none;
-  border-top: 1px solid ${theme.border};
-  margin: 0 0 48px;
+  border-top: 1px solid ${theme.borderMuted};
+  margin: 0 0 40px;
 `;
 
 const Spinner = styled.div`
   text-align: center;
   padding: 80px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: ${theme.textMuted};
-  font-size: 15px;
 `;
 
 function CompareCard({ movie }) {
@@ -145,23 +163,15 @@ function CompareCard({ movie }) {
   );
 }
 
-function CompareSection({ icon, title, desc, movies }) {
+function CompareSection({ title, desc, movies }) {
   return (
     <Section>
       <SectionHeader>
-        <SectionIcon>{icon}</SectionIcon>
-        <div>
-          <SectionTitle>
-            {title}{' '}
-            <span style={{ color: theme.textMuted, fontWeight: 400 }}>
-              ({movies.length})
-            </span>
-          </SectionTitle>
-          <SectionDesc>{desc}</SectionDesc>
-        </div>
+        <SectionTitle>{title}</SectionTitle>
+        <SectionCount>— {movies.length}</SectionCount>
       </SectionHeader>
       {movies.length === 0 ? (
-        <EmptyState icon="—" message="Nothing here yet." />
+        <EmptyState icon="—" message={desc} />
       ) : (
         <Grid>
           {movies.map((m) => (
@@ -182,66 +192,54 @@ export default function Compare() {
 
   if (loading) return <Spinner>Loading comparison…</Spinner>;
 
-  // Set operations using movieId
   const mySeenIds = new Set(mySeen.map((m) => m.movieId));
   const myWatchIds = new Set(myWatchlist.map((m) => m.movieId));
   const friendSeenIds = new Set(friendSeen.map((m) => m.movieId));
   const friendWatchIds = new Set(friendWatchlist.map((m) => m.movieId));
 
-  // Both want to watch — great for picking together!
   const bothWatchlist = myWatchlist.filter((m) => friendWatchIds.has(m.movieId));
-
-  // Both have seen — common ground
   const bothSeen = mySeen.filter((m) => friendSeenIds.has(m.movieId));
-
-  // Friend has seen, you haven't — their recommendations
   const theySeenYouHavent = friendSeen.filter((m) => !mySeenIds.has(m.movieId));
-
-  // You've seen, they haven't — your recommendations
   const youSeenTheyHavent = mySeen.filter((m) => !friendSeenIds.has(m.movieId));
 
   const friendName = friendProfile?.displayName || 'Friend';
 
   return (
     <Page>
-      <BackBtn onClick={() => navigate('/friends')}>← Back to Friends</BackBtn>
+      <BackBtn onClick={() => navigate('/friends')}>← Friends</BackBtn>
 
       <PageTitle>You & {friendName}</PageTitle>
       <Subtitle>
-        See where your tastes align and find your next movie to watch together.
+        Where your tastes overlap.
       </Subtitle>
 
       <CompareSection
-        icon="🍿"
         title="Both Want to Watch"
-        desc="Movies on both your watchlists — perfect for watching together!"
+        desc="Nothing on both queues yet."
         movies={bothWatchlist}
       />
 
       <Divider />
 
       <CompareSection
-        icon="🤝"
         title="Both Have Seen"
-        desc="Movies you've both watched — great conversation starters."
+        desc="No films seen by both yet."
         movies={bothSeen}
       />
 
       <Divider />
 
       <CompareSection
-        icon="👀"
-        title={`${friendName} Has Seen (You Haven't)`}
-        desc={`Movies ${friendName} can recommend to you.`}
+        title={`${friendName} Has Seen`}
+        desc={`Nothing ${friendName} has seen that you haven't.`}
         movies={theySeenYouHavent}
       />
 
       <Divider />
 
       <CompareSection
-        icon="🎬"
-        title={`You've Seen (${friendName} Hasn't)`}
-        desc={`Movies you can recommend to ${friendName}.`}
+        title={`You've Seen`}
+        desc={`Nothing you've seen that ${friendName} hasn't.`}
         movies={youSeenTheyHavent}
       />
     </Page>

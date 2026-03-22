@@ -13,46 +13,56 @@ const Page = styled.div`
 
 const SearchBar = styled.div`
   position: relative;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 `;
 
 const SearchInput = styled.input`
   width: 100%;
-  padding: 16px 20px 16px 52px;
+  padding: 14px 20px 14px 48px;
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
-  border-radius: ${theme.radius};
   color: ${theme.text};
-  font-size: 16px;
+  font-size: 13px;
+  font-family: ${theme.font};
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s;
+  transition: background 0.1s;
   &::placeholder {
     color: ${theme.textMuted};
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
   &:focus {
-    border-color: ${theme.accent};
+    background: ${theme.bg};
   }
 `;
 
 const SearchIcon = styled.div`
   position: absolute;
-  left: 18px;
+  left: 16px;
   top: 50%;
   transform: translateY(-50%);
   color: ${theme.textMuted};
-  font-size: 18px;
+  font-size: 14px;
   pointer-events: none;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 18px;
+  font-size: 10px;
   font-weight: 700;
-  color: ${theme.text};
-  margin: 0 0 20px;
+  color: ${theme.textMuted};
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid ${theme.border};
 `;
 
 const Spinner = styled.div`
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-align: center;
   padding: 48px;
   color: ${theme.textMuted};
@@ -101,10 +111,10 @@ export default function Home() {
   return (
     <Page>
       <SearchBar>
-        <SearchIcon>🔍</SearchIcon>
+        <SearchIcon>↳</SearchIcon>
         <SearchInput
           type="text"
-          placeholder="Search for a movie…"
+          placeholder="Search for a film…"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
           autoFocus
@@ -116,19 +126,19 @@ export default function Home() {
           <SectionTitle>
             {loading
               ? 'Searching…'
-              : `Results for "${query}" (${results.length})`}
+              : `Results — ${results.length}`}
           </SectionTitle>
           {loading ? (
             <Spinner>Searching…</Spinner>
           ) : results.length > 0 ? (
             <MovieGrid movies={results} />
           ) : (
-            <EmptyState icon="🔎" message="No movies found. Try a different search." />
+            <EmptyState icon="—" message="No results. Try a different search." />
           )}
         </>
       ) : (
         <>
-          <SectionTitle>Popular Right Now</SectionTitle>
+          <SectionTitle>Popular Now</SectionTitle>
           {popularLoading ? (
             <Spinner>Loading…</Spinner>
           ) : (
