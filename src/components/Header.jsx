@@ -20,35 +20,36 @@ const Nav = styled.header`
 `;
 
 const Logo = styled(Link)`
-  font-size: 22px;
-  font-weight: 800;
-  color: ${theme.accent};
+  font-size: 12px;
+  font-weight: 700;
+  color: ${theme.text};
   text-decoration: none;
-  letter-spacing: -0.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   flex-shrink: 0;
   span {
-    color: ${theme.text};
+    color: ${theme.accent};
   }
 `;
 
 const NavLinks = styled.nav`
   display: flex;
-  gap: 4px;
+  gap: 24px;
   flex: 1;
 `;
 
 const NavLink = styled(Link)`
-  padding: 6px 14px;
-  border-radius: ${theme.radiusSm};
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: ${(p) => (p.$active ? theme.text : theme.textMuted)};
-  background: ${(p) => (p.$active ? theme.bgCard : 'transparent')};
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  transition: color 0.15s, background 0.15s;
+  border-bottom: 1px solid ${(p) => (p.$active ? theme.text : 'transparent')};
+  padding-bottom: 1px;
+  transition: color 0.1s;
   &:hover {
     color: ${theme.text};
-    background: ${theme.bgCard};
   }
 `;
 
@@ -60,37 +61,40 @@ const UserSection = styled.div`
 `;
 
 const Avatar = styled.img`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid ${theme.border};
+  width: 24px;
+  height: 24px;
+  border: 1px solid ${theme.border};
+  display: block;
 `;
 
 const AvatarFallback = styled.div`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 10px;
   font-weight: 700;
-  font-size: 13px;
+  letter-spacing: 0.05em;
 `;
 
 const LogoutBtn = styled.button`
   background: none;
   border: 1px solid ${theme.border};
-  color: ${theme.textMuted};
-  padding: 5px 12px;
-  border-radius: ${theme.radiusSm};
+  color: ${theme.text};
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  font-size: 13px;
-  transition: color 0.15s, border-color 0.15s;
+  transition: background 0.1s, color 0.1s;
   &:hover {
-    color: ${theme.text};
-    border-color: ${theme.textMuted};
+    background: ${theme.text};
+    color: ${theme.bg};
   }
 `;
 

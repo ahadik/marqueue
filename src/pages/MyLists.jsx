@@ -13,56 +13,51 @@ const Page = styled.div`
 
 const TabRow = styled.div`
   display: flex;
-  gap: 4px;
-  margin-bottom: 32px;
+  gap: 0;
+  margin-bottom: 24px;
   border-bottom: 1px solid ${theme.border};
-  padding-bottom: 0;
 `;
 
 const Tab = styled.button`
-  padding: 10px 20px;
+  padding: 8px 20px;
   border: none;
+  border-bottom: 2px solid ${(p) => (p.$active ? theme.text : 'transparent')};
   background: none;
   cursor: pointer;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   color: ${(p) => (p.$active ? theme.text : theme.textMuted)};
-  border-bottom: 2px solid
-    ${(p) =>
-      p.$active
-        ? p.$tab === 'seen'
-          ? theme.seen
-          : theme.watchlist
-        : 'transparent'};
-  transition: color 0.15s, border-color 0.15s;
   margin-bottom: -1px;
+  transition: color 0.1s;
   &:hover {
     color: ${theme.text};
   }
 `;
 
 const Count = styled.span`
-  background: ${theme.bgInput};
+  font-size: 9px;
   color: ${theme.textMuted};
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 20px;
   margin-left: 6px;
 `;
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1px;
+  border: 1px solid ${theme.border};
 `;
 
 const Card = styled.div`
   background: ${theme.bgCard};
-  border-radius: ${theme.radius};
   overflow: hidden;
-  border: 1px solid ${theme.border};
   position: relative;
+  transition: background 0.1s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
 `;
 
 const Poster = styled.img`
@@ -80,39 +75,48 @@ const NoPoster = styled.div`
   align-items: center;
   justify-content: center;
   color: ${theme.textMuted};
-  font-size: 12px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   padding: 12px;
   text-align: center;
   box-sizing: border-box;
 `;
 
 const CardInfo = styled.div`
-  padding: 10px 12px;
+  padding: 8px 10px;
+  border-top: 1px solid ${theme.border};
 `;
 
 const CardTitle = styled.div`
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   color: ${theme.text};
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin-bottom: 8px;
+  line-height: 1.4;
 `;
 
 const RemoveBtn = styled.button`
   width: 100%;
-  background: ${theme.dangerBg};
+  background: transparent;
   color: ${theme.danger};
   border: 1px solid ${theme.danger};
-  border-radius: ${theme.radiusSm};
-  padding: 5px;
-  font-size: 12px;
+  padding: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity 0.1s;
   &:hover {
-    opacity: 0.8;
+    opacity: 0.7;
   }
 `;
 
@@ -144,7 +148,6 @@ export default function MyLists() {
       <TabRow>
         <Tab
           $active={tab === 'seen'}
-          $tab="seen"
           onClick={() => setTab('seen')}
         >
           Seen
@@ -152,21 +155,20 @@ export default function MyLists() {
         </Tab>
         <Tab
           $active={tab === 'watchlist'}
-          $tab="watchlist"
           onClick={() => setTab('watchlist')}
         >
-          Watchlist
+          Queue
           <Count>{watchlist.length}</Count>
         </Tab>
       </TabRow>
 
       {movies.length === 0 ? (
         <EmptyState
-          icon={tab === 'seen' ? '🎥' : '📋'}
+          icon="—"
           message={
             tab === 'seen'
-              ? 'No movies marked as seen yet. Start searching to track what you\'ve watched!'
-              : 'Your watchlist is empty. Add movies you want to see!'
+              ? 'No films marked as seen yet.'
+              : 'Your queue is empty.'
           }
         />
       ) : (

@@ -6,15 +6,13 @@ import { useMovieLists } from '../contexts/MovieListContext';
 
 const Card = styled.div`
   background: ${theme.bgCard};
-  border-radius: ${theme.radius};
   overflow: hidden;
   display: flex;
   flex-direction: column;
   border: 1px solid ${theme.border};
-  transition: transform 0.15s, border-color 0.15s;
+  transition: background 0.1s;
   &:hover {
-    transform: translateY(-3px);
-    border-color: #3a3a5c;
+    background: ${theme.bgCardHover};
   }
 `;
 
@@ -29,6 +27,7 @@ const Poster = styled.img`
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 `;
 
 const NoPoster = styled.div`
@@ -38,48 +37,50 @@ const NoPoster = styled.div`
   align-items: center;
   justify-content: center;
   color: ${theme.textMuted};
-  font-size: 13px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: center;
   padding: 16px;
 `;
 
 const Badge = styled.div`
   position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 3px 8px;
-  border-radius: 20px;
-  font-size: 11px;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  font-size: 9px;
   font-weight: 700;
-  background: ${(p) =>
-    p.$type === 'seen' ? theme.seenBg : theme.watchlistBg};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: ${(p) => (p.$type === 'seen' ? theme.seenBg : theme.watchlistBg)};
   color: ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
-  border: 1px solid
-    ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
-  backdrop-filter: blur(4px);
+  border: 1px solid ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
 `;
 
 const Info = styled.div`
-  padding: 12px;
+  padding: 8px 10px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 `;
 
 const Title = styled.div`
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   color: ${theme.text};
-  line-height: 1.3;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 `;
 
 const Meta = styled.div`
-  font-size: 12px;
+  font-size: 10px;
   color: ${theme.textMuted};
   display: flex;
   align-items: center;
@@ -88,33 +89,35 @@ const Meta = styled.div`
 
 const Rating = styled.span`
   color: ${theme.accent};
-  font-weight: 600;
+  font-weight: 700;
 `;
 
 const Actions = styled.div`
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
-  gap: 6px;
+  gap: 4px;
   border-top: 1px solid ${theme.border};
 `;
 
 const ActionBtn = styled.button`
   flex: 1;
-  padding: 7px 4px;
-  border-radius: ${theme.radiusSm};
+  padding: 5px 4px;
   border: 1px solid ${(p) => p.$borderColor || theme.border};
   background: ${(p) => p.$bg || 'transparent'};
   color: ${(p) => p.$color || theme.textMuted};
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: ${theme.font};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity 0.1s;
   white-space: nowrap;
   &:hover {
-    opacity: 0.8;
+    opacity: 0.7;
   }
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: default;
   }
 `;
@@ -150,9 +153,9 @@ export default function MovieCard({ movie, showActions = true }) {
         ) : (
           <NoPoster>{formatted.title}</NoPoster>
         )}
-        {inSeen && <Badge $type="seen">✓ Seen</Badge>}
+        {inSeen && <Badge $type="seen">Seen</Badge>}
         {!inSeen && inWatchlist && (
-          <Badge $type="watchlist">+ Watchlist</Badge>
+          <Badge $type="watchlist">Queue</Badge>
         )}
       </PosterWrapper>
 
@@ -161,7 +164,7 @@ export default function MovieCard({ movie, showActions = true }) {
         <Meta>
           {year && <span>{year}</span>}
           {formatted.voteAverage > 0 && (
-            <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
+            <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
           )}
         </Meta>
       </Info>
@@ -199,14 +202,14 @@ export default function MovieCard({ movie, showActions = true }) {
                 handle(() => removeFromWatchlist(formatted.movieId))
               }
             >
-              ✓ Watchlist
+              ✓ Queue
             </ActionBtn>
           ) : (
             <ActionBtn
               disabled={loading || inSeen}
               onClick={() => handle(() => addToWatchlist(formatted))}
             >
-              + Watchlist
+              + Queue
             </ActionBtn>
           )}
         </Actions>

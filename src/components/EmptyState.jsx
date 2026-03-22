@@ -10,20 +10,25 @@ const Wrap = styled.div`
   padding: 64px 24px;
   color: ${theme.textMuted};
   text-align: center;
-  gap: 12px;
+  gap: 16px;
+  border: 1px solid ${theme.borderMuted};
 `;
 
 const Icon = styled.div`
-  font-size: 48px;
-  opacity: 0.5;
+  font-size: 28px;
+  opacity: 0.4;
 `;
 
 const Message = styled.p`
-  font-size: 15px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   margin: 0;
+  max-width: 300px;
+  line-height: 2;
 `;
 
-export default function EmptyState({ icon = '🎬', message }) {
+export default function EmptyState({ icon = '—', message }) {
   return (
     <Wrap>
       <Icon>{icon}</Icon>
