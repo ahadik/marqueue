@@ -18,6 +18,6 @@ export const theme = {
   radius: '10px',
   radiusSm: '6px',
   headerHeight: '48px',
-  font: "'Space Mono', monospace",
-  fontDisplay: "'Prabolica', Georgia, serif",
+  font: "rl-limo, monospace",
+  fontDisplay: "parabolica, Georgia, serif",
 };

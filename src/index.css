@@ -1,19 +1,10 @@
-@font-face {
-  font-family: 'Prabolica';
-  src: url('/fonts/Prabolica.woff2') format('woff2'),
-       url('/fonts/Prabolica.woff') format('woff');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: 'Space Mono', monospace;
+  font-family: rl-limo, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: #1a1816;
