@@ -6,8 +6,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useFriends } from '../hooks/useFriends';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 16px 48px;
+  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
   max-width: 1200px;
+  @media (min-width: 600px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -94,7 +98,7 @@ const FriendItem = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 8px;
   background: ${theme.bgCard};
   border-radius: ${theme.radius};
 `;

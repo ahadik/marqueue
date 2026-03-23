@@ -16,7 +16,10 @@ const Nav = styled.header`
 const NavInner = styled.div`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 8px;
+  @media (min-width: 600px) {
+    padding: 0 16px;
+  }
 `;
 
 const TopRow = styled.div`
