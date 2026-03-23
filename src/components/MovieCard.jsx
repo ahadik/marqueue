@@ -76,7 +76,7 @@ const BottomContent = styled.div`
 
 const Title = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 400;
   color: ${theme.text};
   line-height: 1.2;
@@ -181,7 +181,7 @@ export default function MovieCard({ movie, showActions = true }) {
                 disabled={loading}
                 onClick={() => handle(() => addToSeen(formatted))}
               >
-                Mark seen
+                Seen
               </ActionBtn>
             )}
             {inWatchlist ? (

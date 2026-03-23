@@ -6,8 +6,12 @@ import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 16px 48px;
+  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
   max-width: 1200px;
+  @media (min-width: 600px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -46,7 +50,7 @@ const Count = styled.span`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 8px;
 `;
 
@@ -55,6 +59,8 @@ const Card = styled.div`
   overflow: hidden;
   border-radius: ${theme.radius};
   position: relative;
+  display: flex;
+  flex-direction: column;
   transition: background 0.1s;
   &:hover {
     background: ${theme.bgCardHover};
@@ -87,11 +93,14 @@ const NoPoster = styled.div`
 
 const CardInfo = styled.div`
   padding: 10px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 `;
 
 const CardTitle = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 400;
   color: ${theme.text};
   display: -webkit-box;
@@ -102,13 +111,20 @@ const CardTitle = styled.div`
   line-height: 1.3;
 `;
 
-const RemoveBtn = styled.button`
+const ButtonRow = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+`;
+
+const CardBtn = styled.button`
   width: 100%;
-  background: transparent;
-  color: ${theme.danger};
-  border: 1px solid ${theme.danger};
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
+  color: ${(p) => p.$color || theme.text};
+  border: none;
   border-radius: ${theme.radiusSm};
-  padding: 6px;
+  padding: 8px;
   font-size: 12px;
   font-family: ${theme.font};
   letter-spacing: 0.04em;
@@ -119,7 +135,7 @@ const RemoveBtn = styled.button`
   }
 `;
 
-function ListCard({ movie, onRemove }) {
+function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }) {
   return (
     <Card>
       {movie.posterPath ? (
@@ -129,7 +145,27 @@ function ListCard({ movie, onRemove }) {
       )}
       <CardInfo>
         <CardTitle>{movie.title}</CardTitle>
-        <RemoveBtn onClick={() => onRemove(movie.movieId)}>Remove</RemoveBtn>
+        <ButtonRow>
+          {isQueue && (
+            isSeen ? (
+              <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => onMarkSeen(movie)}>
+                ✓ Seen
+              </CardBtn>
+            ) : (
+              <CardBtn onClick={() => onMarkSeen(movie)}>
+                Seen
+              </CardBtn>
+            )
+          )}
+          {!isQueue && (
+            <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} onClick={() => onAddToQueue(movie)}>
+              + Queue
+            </CardBtn>
+          )}
+          <CardBtn $color={theme.danger} $bg={theme.dangerBg} onClick={() => onRemove(movie.movieId)}>
+            Remove
+          </CardBtn>
+        </ButtonRow>
       </CardInfo>
     </Card>
   );
@@ -137,10 +173,21 @@ function ListCard({ movie, onRemove }) {
 
 export default function MyLists() {
   const [tab, setTab] = useState('seen');
-  const { seen, watchlist, removeFromSeen, removeFromWatchlist } = useMovieLists();
+  const { seen, watchlist, removeFromSeen, removeFromWatchlist, addToSeen, addToWatchlist, isInSeen } = useMovieLists();
 
   const movies = tab === 'seen' ? seen : watchlist;
   const onRemove = tab === 'seen' ? removeFromSeen : removeFromWatchlist;
+  const isQueue = tab === 'watchlist';
+
+  async function handleMarkSeen(movie) {
+    await addToSeen(movie);
+    await removeFromWatchlist(movie.movieId);
+  }
+
+  async function handleAddToQueue(movie) {
+    await addToWatchlist(movie);
+    await removeFromSeen(movie.movieId);
+  }
 
   return (
     <Page>
@@ -173,7 +220,15 @@ export default function MyLists() {
       ) : (
         <Grid>
           {movies.map((movie) => (
-            <ListCard key={movie.movieId} movie={movie} onRemove={onRemove} />
+            <ListCard
+              key={movie.movieId}
+              movie={movie}
+              onRemove={onRemove}
+              onMarkSeen={handleMarkSeen}
+              onAddToQueue={handleAddToQueue}
+              isQueue={isQueue}
+              isSeen={isInSeen(movie.movieId)}
+            />
           ))}
         </Grid>
       )}

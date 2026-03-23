@@ -8,8 +8,12 @@ import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 16px 48px;
+  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
   max-width: 1200px;
+  @media (min-width: 600px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   margin: 0 auto;
   display: flex;
   flex-direction: column;
