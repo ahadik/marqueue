@@ -1,3 +1,12 @@
+@font-face {
+  font-family: 'Prabolica';
+  src: url('/fonts/Prabolica.woff2') format('woff2'),
+       url('/fonts/Prabolica.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -7,8 +16,8 @@ body {
   font-family: 'Space Mono', monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f0ece3;
-  color: #0a0a0a;
+  background: #1a1816;
+  color: #f0ece3;
 }
 
 #root {
