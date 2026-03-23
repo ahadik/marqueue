@@ -10,9 +10,13 @@ const Nav = styled.header`
   left: 0;
   right: 0;
   background: ${theme.bg};
-  border-bottom: 1px solid ${theme.border};
-  padding: 0 24px;
   z-index: 100;
+`;
+
+const NavInner = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
 `;
 
 const TopRow = styled.div`
@@ -20,22 +24,23 @@ const TopRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 8px;
 `;
 
 const BottomRow = styled.div`
-  height: 32px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
+  padding: 0 8px;
 `;
 
 const Logo = styled(Link)`
-  font-size: 18px;
-  font-weight: 700;
-  font-family: rl-limo, monospace;
+  font-size: 24px;
+  font-weight: 400;
+  font-family: ${theme.fontDisplay};
   color: ${theme.text};
   text-decoration: none;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   span {
     color: ${theme.accent};
@@ -44,18 +49,19 @@ const Logo = styled(Link)`
 
 const NavLinks = styled.nav`
   display: flex;
-  gap: 24px;
+  gap: 16px;
 `;
 
 const NavLink = styled(Link)`
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ${theme.font};
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${(p) => (p.$active ? theme.text : theme.textMuted)};
+  color: ${(p) => (p.$active ? theme.text : theme.textDimmed)};
   text-decoration: none;
-  border-bottom: 2px solid ${(p) => (p.$active ? theme.accent : 'transparent')};
-  padding-bottom: 2px;
+  border-bottom: 1px solid ${(p) => (p.$active ? theme.accent : 'transparent')};
+  padding: 16px 8px;
   transition: color 0.1s;
   &:hover {
     color: ${theme.text};
@@ -65,8 +71,7 @@ const NavLink = styled(Link)`
 const Avatar = styled.img`
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  border: 1px solid ${theme.border};
+  border-radius: 16px;
   display: block;
   object-fit: cover;
 `;
@@ -74,7 +79,7 @@ const Avatar = styled.img`
 const AvatarFallback = styled.div`
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: 16px;
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
@@ -97,27 +102,29 @@ export default function Header() {
 
   return (
     <Nav>
-      <TopRow>
-        <Logo to="/">
-          Mar<span>queue</span>
-        </Logo>
-        {user?.photoURL ? (
-          <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
-        ) : (
-          <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
-            {user?.displayName?.[0]?.toUpperCase() || '?'}
-          </AvatarFallback>
-        )}
-      </TopRow>
-      <BottomRow>
-        <NavLinks>
-          {navItems.map(({ to, label }) => (
-            <NavLink key={to} to={to} $active={location.pathname === to}>
-              {label}
-            </NavLink>
-          ))}
-        </NavLinks>
-      </BottomRow>
+      <NavInner>
+        <TopRow>
+          <Logo to="/">
+            Mar<span>queue</span>
+          </Logo>
+          {user?.photoURL ? (
+            <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
+          ) : (
+            <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
+              {user?.displayName?.[0]?.toUpperCase() || '?'}
+            </AvatarFallback>
+          )}
+        </TopRow>
+        <BottomRow>
+          <NavLinks>
+            {navItems.map(({ to, label }) => (
+              <NavLink key={to} to={to} $active={location.pathname === to}>
+                {label}
+              </NavLink>
+            ))}
+          </NavLinks>
+        </BottomRow>
+      </NavInner>
     </Nav>
   );
 }

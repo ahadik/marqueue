@@ -15,18 +15,19 @@ const Page = styled.div`
 
 const Panel = styled.div`
   background: ${theme.bgCard};
-  border: 1px solid ${theme.border};
+  border-radius: ${theme.radiusCard};
   padding: 48px 40px;
   max-width: 360px;
   width: 100%;
 `;
 
 const Logo = styled.h1`
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 400;
+  font-family: ${theme.fontDisplay};
   color: ${theme.text};
   margin: 0 0 4px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   span {
     color: ${theme.accent};
@@ -35,16 +36,16 @@ const Logo = styled.h1`
 
 const Tagline = styled.p`
   color: ${theme.textMuted};
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
   margin: 0 0 40px;
-  line-height: 2;
+  line-height: 1.8;
 `;
 
 const Divider = styled.hr`
   border: none;
-  border-top: 1px solid ${theme.borderMuted};
+  border-top: 1px solid ${theme.border};
   margin: 0 0 24px;
 `;
 
@@ -62,9 +63,9 @@ const Feature = styled.li`
   align-items: baseline;
   gap: 10px;
   color: ${theme.textMuted};
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
   line-height: 1.6;
 
   &::before {
@@ -76,14 +77,15 @@ const Feature = styled.li`
 
 const GoogleBtn = styled.button`
   width: 100%;
-  padding: 12px 20px;
+  padding: 14px 20px;
   border: 1px solid ${theme.border};
-  background: ${theme.bg};
+  border-radius: ${theme.radius};
+  background: transparent;
   color: ${theme.text};
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   font-family: ${theme.font};
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   display: flex;
@@ -124,9 +126,9 @@ const GoogleIcon = () => (
 
 const ErrorMsg = styled.p`
   color: ${theme.danger};
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
   margin: 12px 0 0;
 `;
 
