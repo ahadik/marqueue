@@ -14,6 +14,10 @@ const Card = styled.div`
   &:hover {
     background: ${theme.bgCardHover};
   }
+
+  @media (min-width: 640px) {
+    flex-direction: column;
+  }
 `;
 
 const PosterWrapper = styled.div`
@@ -23,6 +27,10 @@ const PosterWrapper = styled.div`
   aspect-ratio: 2/3;
   background: ${theme.bgInput};
   overflow: hidden;
+
+  @media (min-width: 640px) {
+    width: 100%;
+  }
 `;
 
 const Poster = styled.img`
@@ -84,10 +92,14 @@ const BottomContent = styled.div`
 
 const Title = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: clamp(18px, 4vw, 26px);
+  font-size: clamp(16px, 3.5vw, 24px);
   font-weight: 400;
   color: ${theme.text};
   line-height: 1.2;
+
+  @media (min-width: 640px) {
+    font-size: clamp(14px, 1.4vw, 20px);
+  }
 `;
 
 const Meta = styled.div`
