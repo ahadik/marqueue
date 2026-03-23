@@ -8,8 +8,8 @@ const Card = styled.div`
   background: ${theme.bgCard};
   overflow: hidden;
   display: flex;
-  flex-direction: column;
-  border: 1px solid ${theme.border};
+  flex-direction: row;
+  border-radius: ${theme.radius};
   transition: background 0.1s;
   &:hover {
     background: ${theme.bgCardHover};
@@ -18,6 +18,8 @@ const Card = styled.div`
 
 const PosterWrapper = styled.div`
   position: relative;
+  width: 42%;
+  flex-shrink: 0;
   aspect-ratio: 2/3;
   background: ${theme.bgInput};
   overflow: hidden;
@@ -47,44 +49,53 @@ const NoPoster = styled.div`
 const Badge = styled.div`
   position: absolute;
   top: 6px;
-  right: 6px;
+  left: 6px;
   padding: 2px 6px;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  border-radius: ${theme.radiusSm};
   background: ${(p) => (p.$type === 'seen' ? theme.seenBg : theme.watchlistBg)};
   color: ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
   border: 1px solid ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
 `;
 
-const Info = styled.div`
-  padding: 8px 10px;
+const InfoSide = styled.div`
   flex: 1;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: space-between;
+  min-height: 0;
+`;
+
+const ActionsRow = styled.div`
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+`;
+
+const BottomContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 `;
 
 const Title = styled.div`
-  font-size: 10px;
-  font-weight: 700;
+  font-family: ${theme.fontDisplay};
+  font-size: clamp(18px, 4vw, 26px);
+  font-weight: 400;
   color: ${theme.text};
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  line-height: 1.2;
 `;
 
 const Meta = styled.div`
-  font-size: 10px;
+  font-size: 11px;
   color: ${theme.textMuted};
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 `;
 
 const Rating = styled.span`
@@ -92,24 +103,15 @@ const Rating = styled.span`
   font-weight: 700;
 `;
 
-const Actions = styled.div`
-  padding: 8px 10px;
-  display: flex;
-  gap: 4px;
-  border-top: 1px solid ${theme.border};
-`;
-
 const ActionBtn = styled.button`
-  flex: 1;
-  padding: 5px 4px;
-  border: 1px solid ${(p) => p.$borderColor || theme.border};
-  background: ${(p) => p.$bg || 'transparent'};
-  color: ${(p) => p.$color || theme.textMuted};
-  font-size: 9px;
-  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: ${theme.radiusSm};
+  border: 1px solid ${(p) => p.$borderColor || 'rgba(240,236,227,0.35)'};
+  background: transparent;
+  color: ${(p) => p.$color || theme.text};
+  font-size: 10px;
   font-family: ${theme.font};
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: opacity 0.1s;
   white-space: nowrap;
@@ -117,7 +119,7 @@ const ActionBtn = styled.button`
     opacity: 0.7;
   }
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: default;
   }
 `;
@@ -159,61 +161,61 @@ export default function MovieCard({ movie, showActions = true }) {
         )}
       </PosterWrapper>
 
-      <Info>
-        <Title>{formatted.title}</Title>
-        <Meta>
-          {year && <span>{year}</span>}
-          {formatted.voteAverage > 0 && (
-            <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
-          )}
-        </Meta>
-      </Info>
+      <InfoSide>
+        {showActions && (
+          <ActionsRow>
+            {inSeen ? (
+              <ActionBtn
+                $color={theme.seen}
+                $borderColor={theme.seen}
+                disabled={loading}
+                onClick={() => handle(() => removeFromSeen(formatted.movieId))}
+              >
+                ✓ seen
+              </ActionBtn>
+            ) : (
+              <ActionBtn
+                disabled={loading}
+                onClick={() => handle(() => addToSeen(formatted))}
+              >
+                mark seen
+              </ActionBtn>
+            )}
+            {inWatchlist ? (
+              <ActionBtn
+                $color={theme.watchlist}
+                $borderColor={theme.watchlist}
+                disabled={loading}
+                onClick={() =>
+                  handle(() => removeFromWatchlist(formatted.movieId))
+                }
+              >
+                ✓ queue
+              </ActionBtn>
+            ) : (
+              <ActionBtn
+                $color={theme.accent}
+                $borderColor={theme.accent}
+                disabled={loading || inSeen}
+                onClick={() => handle(() => addToWatchlist(formatted))}
+              >
+                + queue
+              </ActionBtn>
+            )}
+          </ActionsRow>
+        )}
 
-      {showActions && (
-        <Actions>
-          {inSeen ? (
-            <ActionBtn
-              $bg={theme.seenBg}
-              $color={theme.seen}
-              $borderColor={theme.seen}
-              disabled={loading}
-              onClick={() => handle(() => removeFromSeen(formatted.movieId))}
-            >
-              ✓ Seen
-            </ActionBtn>
-          ) : (
-            <ActionBtn
-              $bg={theme.seenBg}
-              $color={theme.seen}
-              $borderColor={theme.seen}
-              disabled={loading}
-              onClick={() => handle(() => addToSeen(formatted))}
-            >
-              Mark Seen
-            </ActionBtn>
-          )}
-          {inWatchlist ? (
-            <ActionBtn
-              $bg={theme.watchlistBg}
-              $color={theme.watchlist}
-              $borderColor={theme.watchlist}
-              disabled={loading}
-              onClick={() =>
-                handle(() => removeFromWatchlist(formatted.movieId))
-              }
-            >
-              ✓ Queue
-            </ActionBtn>
-          ) : (
-            <ActionBtn
-              disabled={loading || inSeen}
-              onClick={() => handle(() => addToWatchlist(formatted))}
-            >
-              + Queue
-            </ActionBtn>
-          )}
-        </Actions>
-      )}
+        <BottomContent>
+          <Title>{formatted.title}</Title>
+          <Meta>
+            {year && <span>{year}</span>}
+            {year && formatted.voteAverage > 0 && <span>–</span>}
+            {formatted.voteAverage > 0 && (
+              <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
+            )}
+          </Meta>
+        </BottomContent>
+      </InfoSide>
     </Card>
   );
 }
