@@ -14,7 +14,7 @@ const Card = styled.div`
   border-radius: ${theme.radiusCard};
   padding: 8px;
   gap: 8px;
-  align-items: flex-end;
+  align-items: flex-start;
   max-height: ${POSTER_H + 16}px;
 `;
 
@@ -165,6 +165,17 @@ export default function MovieCard({ movie, showActions = true }) {
       </PosterWrapper>
 
       <InfoSide>
+        <BottomContent>
+          <Title>{formatted.title}</Title>
+          <Meta>
+            {year && <MetaYear>{year}</MetaYear>}
+            {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
+            {formatted.voteAverage > 0 && (
+              <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
+            )}
+          </Meta>
+        </BottomContent>
+
         {showActions && (
           <ActionsRow>
             {inSeen ? (
@@ -207,17 +218,6 @@ export default function MovieCard({ movie, showActions = true }) {
             )}
           </ActionsRow>
         )}
-
-        <BottomContent>
-          <Title>{formatted.title}</Title>
-          <Meta>
-            {year && <MetaYear>{year}</MetaYear>}
-            {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
-            {formatted.voteAverage > 0 && (
-              <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
-            )}
-          </Meta>
-        </BottomContent>
       </InfoSide>
     </Card>
   );

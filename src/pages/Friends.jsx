@@ -4,6 +4,9 @@ import styled from 'styled-components';
 import { theme } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useFriends } from '../hooks/useFriends';
+import { useFriendLists } from '../hooks/useFriendLists';
+import { useMovieLists } from '../contexts/MovieListContext';
+import { IMG_BASE } from '../api/tmdb';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
@@ -37,6 +40,143 @@ const SectionTitle = styled.h2`
   border-bottom: 1px solid ${theme.border};
 `;
 
+const FriendsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+`;
+
+const FriendCardWrap = styled.div`
+  background: ${theme.bgCard};
+  border-radius: ${theme.radiusCard};
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.1s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
+`;
+
+const FriendTopRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+const Avatar = styled.img`
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  display: block;
+  flex-shrink: 0;
+`;
+
+const AvatarFallback = styled.div`
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: ${theme.accent};
+  color: ${theme.bg};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+`;
+
+const FriendInfo = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+
+const FriendName = styled.div`
+  font-family: ${theme.fontDisplay};
+  font-size: 18px;
+  font-weight: 400;
+  color: ${theme.text};
+`;
+
+const FriendEmail = styled.div`
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+`;
+
+const StatsRow = styled.div`
+  display: flex;
+  gap: 8px;
+`;
+
+const Stat = styled.div`
+  flex: 1;
+  background: rgba(255,242,212,0.05);
+  border-radius: ${theme.radiusSm};
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+`;
+
+const StatValue = styled.div`
+  font-family: ${theme.fontDisplay};
+  font-size: 20px;
+  color: ${theme.text};
+`;
+
+const StatLabel = styled.div`
+  font-size: 11px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+  letter-spacing: 0.04em;
+`;
+
+const OverlapTile = styled.div`
+  background: rgba(255,242,212,0.05);
+  border-radius: ${theme.radiusSm};
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+const OverlapHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const OverlapTitle = styled.div`
+  font-family: ${theme.fontDisplay};
+  font-size: 20px;
+  color: ${theme.text};
+`;
+
+const OverlapThumbnails = styled.div`
+  display: flex;
+  gap: 6px;
+`;
+
+const OverlapPoster = styled.img`
+  width: 48px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: ${theme.radiusSm};
+`;
+
+const OverlapEmpty = styled.div`
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+  height: 72px;
+  display: flex;
+  align-items: center;
+`;
+
+// Pending / Add friend styles
 const AddFriendRow = styled.div`
   display: flex;
   gap: 8px;
@@ -94,7 +234,7 @@ const FeedbackMsg = styled.p`
   color: ${(p) => (p.$error ? theme.danger : theme.seen)};
 `;
 
-const FriendItem = styled.div`
+const PendingItem = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -103,7 +243,7 @@ const FriendItem = styled.div`
   border-radius: ${theme.radius};
 `;
 
-const Avatar = styled.img`
+const PendingAvatar = styled.img`
   width: 32px;
   height: 32px;
   border-radius: 16px;
@@ -111,7 +251,7 @@ const Avatar = styled.img`
   flex-shrink: 0;
 `;
 
-const AvatarFallback = styled.div`
+const PendingAvatarFallback = styled.div`
   width: 32px;
   height: 32px;
   border-radius: 16px;
@@ -125,22 +265,11 @@ const AvatarFallback = styled.div`
   flex-shrink: 0;
 `;
 
-const FriendInfo = styled.div`
-  flex: 1;
-  min-width: 0;
-`;
-
-const FriendName = styled.div`
+const PendingName = styled.div`
   font-family: ${theme.fontDisplay};
   font-size: 16px;
   font-weight: 400;
   color: ${theme.text};
-`;
-
-const FriendEmail = styled.div`
-  font-size: 12px;
-  font-family: ${theme.font};
-  color: ${theme.textDimmed};
 `;
 
 const ActionRow = styled.div`
@@ -150,9 +279,9 @@ const ActionRow = styled.div`
 
 const SmallBtn = styled.button`
   padding: 8px 12px;
-  border: 1px solid ${(p) => p.$borderColor || theme.border};
+  border: none;
   border-radius: ${theme.radiusSm};
-  background: transparent;
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
   color: ${(p) => p.$color || theme.text};
   font-size: 12px;
   font-family: ${theme.font};
@@ -171,7 +300,6 @@ const PendingBadge = styled.span`
   letter-spacing: 0.04em;
   background: ${theme.watchlistBg};
   color: ${theme.watchlist};
-  border: 1px solid ${theme.watchlist};
   border-radius: ${theme.radiusSm};
 `;
 
@@ -225,10 +353,66 @@ const CopyBtn = styled.button`
   }
 `;
 
-function UserAvatar({ photoURL, displayName }) {
-  if (photoURL) return <Avatar src={photoURL} alt={displayName} />;
+function UserAvatarSmall({ photoURL, displayName }) {
+  if (photoURL) return <PendingAvatar src={photoURL} alt={displayName} />;
   return (
-    <AvatarFallback>{displayName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+    <PendingAvatarFallback>{displayName?.[0]?.toUpperCase() || '?'}</PendingAvatarFallback>
+  );
+}
+
+function FriendCard({ friend }) {
+  const navigate = useNavigate();
+  const { friendSeen, friendWatchlist, loading } = useFriendLists(friend.uid);
+  const { watchlist } = useMovieLists();
+
+  const overlapMovies = !loading
+    ? friendWatchlist.filter((m) => watchlist.some((w) => String(w.movieId) === String(m.movieId)))
+    : [];
+
+  return (
+    <FriendCardWrap onClick={() => navigate(`/compare/${friend.uid}`)}>
+      <FriendTopRow>
+        {friend.photoURL ? (
+          <Avatar src={friend.photoURL} alt={friend.displayName} />
+        ) : (
+          <AvatarFallback>{friend.displayName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+        )}
+        <FriendInfo>
+          <FriendName>{friend.displayName}</FriendName>
+          <FriendEmail>{friend.email}</FriendEmail>
+        </FriendInfo>
+      </FriendTopRow>
+      {!loading && (
+        <>
+          <StatsRow>
+            <Stat>
+              <StatValue>{friendSeen.length}</StatValue>
+              <StatLabel>Seen</StatLabel>
+            </Stat>
+            <Stat>
+              <StatValue>{friendWatchlist.length}</StatValue>
+              <StatLabel>In queue</StatLabel>
+            </Stat>
+          </StatsRow>
+          <OverlapTile>
+            <OverlapHeader>
+              <OverlapTitle>{overlapMovies.length} Queue overlap</OverlapTitle>
+            </OverlapHeader>
+            {overlapMovies.length > 0 ? (
+              <OverlapThumbnails>
+                {overlapMovies.slice(0, 3).map((m) => (
+                  m.posterPath ? (
+                    <OverlapPoster key={m.movieId} src={`${IMG_BASE}${m.posterPath}`} alt={m.title} />
+                  ) : null
+                ))}
+              </OverlapThumbnails>
+            ) : (
+              <OverlapEmpty>No queue overlap yet — add more films!</OverlapEmpty>
+            )}
+          </OverlapTile>
+        </>
+      )}
+    </FriendCardWrap>
   );
 }
 
@@ -272,6 +456,73 @@ export default function Friends() {
   return (
     <Page>
       <Section>
+        <SectionTitle>Friends — {friends.length}</SectionTitle>
+        {friends.length === 0 ? (
+          <Empty>No friends yet — add someone below.</Empty>
+        ) : (
+          <FriendsGrid>
+            {friends.map((friend) => (
+              <FriendCard key={friend.uid} friend={friend} />
+            ))}
+          </FriendsGrid>
+        )}
+      </Section>
+
+      {pendingReceived.length > 0 && (
+        <Section>
+          <SectionTitle>Pending — Incoming</SectionTitle>
+          {pendingReceived.map((req) => (
+            <PendingItem key={req.id}>
+              <UserAvatarSmall
+                photoURL={req.fromPhotoURL}
+                displayName={req.fromDisplayName}
+              />
+              <FriendInfo>
+                <PendingName>{req.fromDisplayName}</PendingName>
+                <FriendEmail>{req.fromEmail}</FriendEmail>
+              </FriendInfo>
+              <PendingBadge>Request</PendingBadge>
+              <ActionRow>
+                <SmallBtn
+                  $color={theme.seen}
+                  $bg={theme.seenBg}
+                  onClick={() => acceptRequest(req.id)}
+                >
+                  Accept
+                </SmallBtn>
+                <SmallBtn
+                  $color={theme.danger}
+                  $bg={theme.dangerBg}
+                  onClick={() => declineRequest(req.id)}
+                >
+                  Decline
+                </SmallBtn>
+              </ActionRow>
+            </PendingItem>
+          ))}
+        </Section>
+      )}
+
+      {pendingSent.length > 0 && (
+        <Section>
+          <SectionTitle>Pending — Sent</SectionTitle>
+          {pendingSent.map((req) => (
+            <PendingItem key={req.id}>
+              <UserAvatarSmall
+                photoURL={req.toPhotoURL}
+                displayName={req.toDisplayName}
+              />
+              <FriendInfo>
+                <PendingName>{req.toDisplayName}</PendingName>
+                <FriendEmail>{req.toEmail}</FriendEmail>
+              </FriendInfo>
+              <PendingBadge>Pending</PendingBadge>
+            </PendingItem>
+          ))}
+        </Section>
+      )}
+
+      <Section>
         <SectionTitle>Invite Link</SectionTitle>
         <InviteBox>
           <InviteLink title={inviteLink}>{inviteLink}</InviteLink>
@@ -297,87 +548,6 @@ export default function Friends() {
         </form>
         {feedback && (
           <FeedbackMsg $error={!feedback.ok}>{feedback.msg}</FeedbackMsg>
-        )}
-      </Section>
-
-      {pendingReceived.length > 0 && (
-        <Section>
-          <SectionTitle>Pending — Incoming</SectionTitle>
-          {pendingReceived.map((req) => (
-            <FriendItem key={req.id}>
-              <UserAvatar
-                photoURL={req.fromPhotoURL}
-                displayName={req.fromDisplayName}
-              />
-              <FriendInfo>
-                <FriendName>{req.fromDisplayName}</FriendName>
-                <FriendEmail>{req.fromEmail}</FriendEmail>
-              </FriendInfo>
-              <PendingBadge>Request</PendingBadge>
-              <ActionRow>
-                <SmallBtn
-                  $color={theme.seen}
-                  $borderColor={theme.seen}
-                  onClick={() => acceptRequest(req.id)}
-                >
-                  Accept
-                </SmallBtn>
-                <SmallBtn
-                  $color={theme.danger}
-                  $borderColor={theme.danger}
-                  onClick={() => declineRequest(req.id)}
-                >
-                  Decline
-                </SmallBtn>
-              </ActionRow>
-            </FriendItem>
-          ))}
-        </Section>
-      )}
-
-      {pendingSent.length > 0 && (
-        <Section>
-          <SectionTitle>Pending — Sent</SectionTitle>
-          {pendingSent.map((req) => (
-            <FriendItem key={req.id}>
-              <UserAvatar
-                photoURL={req.toPhotoURL}
-                displayName={req.toDisplayName}
-              />
-              <FriendInfo>
-                <FriendName>{req.toDisplayName}</FriendName>
-                <FriendEmail>{req.toEmail}</FriendEmail>
-              </FriendInfo>
-              <PendingBadge>Pending</PendingBadge>
-            </FriendItem>
-          ))}
-        </Section>
-      )}
-
-      <Section>
-        <SectionTitle>Friends — {friends.length}</SectionTitle>
-        {friends.length === 0 ? (
-          <Empty>No friends yet — add someone above.</Empty>
-        ) : (
-          friends.map((friend) => (
-            <FriendItem key={friend.uid}>
-              <UserAvatar
-                photoURL={friend.photoURL}
-                displayName={friend.displayName}
-              />
-              <FriendInfo>
-                <FriendName>{friend.displayName}</FriendName>
-                <FriendEmail>{friend.email}</FriendEmail>
-              </FriendInfo>
-              <SmallBtn
-                $color={theme.accent}
-                $borderColor={theme.accent}
-                onClick={() => navigate(`/compare/${friend.uid}`)}
-              >
-                Compare →
-              </SmallBtn>
-            </FriendItem>
-          ))
         )}
       </Section>
     </Page>
