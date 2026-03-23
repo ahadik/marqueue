@@ -100,6 +100,8 @@ const MovieCard = styled.div`
   background: ${theme.bgCard};
   overflow: hidden;
   border-radius: ${theme.radius};
+  display: flex;
+  flex-direction: column;
   transition: background 0.1s;
   &:hover {
     background: ${theme.bgCardHover};
@@ -130,8 +132,14 @@ const NoPoster = styled.div`
   box-sizing: border-box;
 `;
 
+const CardInfo = styled.div`
+  padding: 10px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+`;
+
 const MovieTitle = styled.div`
-  padding: 8px 10px;
   font-family: ${theme.fontDisplay};
   font-size: 13px;
   font-weight: 400;
@@ -141,6 +149,35 @@ const MovieTitle = styled.div`
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.3;
+  margin-bottom: 10px;
+`;
+
+const ButtonRow = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+`;
+
+const CardBtn = styled.button`
+  width: 100%;
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
+  color: ${(p) => p.$color || theme.text};
+  border: none;
+  border-radius: ${theme.radiusSm};
+  padding: 8px;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: opacity 0.1s;
+  &:hover {
+    opacity: 0.7;
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 `;
 
 const Spinner = styled.div`
@@ -154,6 +191,10 @@ const Spinner = styled.div`
 `;
 
 function CompareCard({ movie }) {
+  const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } = useMovieLists();
+  const inSeen = isInSeen(movie.movieId);
+  const inWatchlist = isInWatchlist(movie.movieId);
+
   return (
     <MovieCard>
       {movie.posterPath ? (
@@ -165,7 +206,29 @@ function CompareCard({ movie }) {
       ) : (
         <NoPoster>{movie.title}</NoPoster>
       )}
-      <MovieTitle>{movie.title}</MovieTitle>
+      <CardInfo>
+        <MovieTitle>{movie.title}</MovieTitle>
+        <ButtonRow>
+          {inSeen ? (
+            <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => removeFromSeen(movie.movieId)}>
+              ✓ Seen
+            </CardBtn>
+          ) : (
+            <CardBtn onClick={() => addToSeen(movie)}>
+              Seen
+            </CardBtn>
+          )}
+          {inWatchlist ? (
+            <CardBtn $color={theme.watchlist} $bg={theme.watchlistBg} onClick={() => removeFromWatchlist(movie.movieId)}>
+              ✓ Queue
+            </CardBtn>
+          ) : (
+            <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} disabled={inSeen} onClick={() => addToWatchlist(movie)}>
+              + Queue
+            </CardBtn>
+          )}
+        </ButtonRow>
+      </CardInfo>
     </MovieCard>
   );
 }
@@ -207,7 +270,7 @@ export default function Compare() {
   const bothWatchlist = myWatchlist.filter((m) => friendWatchIds.has(m.movieId));
   const bothSeen = mySeen.filter((m) => friendSeenIds.has(m.movieId));
   const theySeenYouHavent = friendSeen.filter((m) => !mySeenIds.has(m.movieId));
-  const youSeenTheyHavent = mySeen.filter((m) => !friendSeenIds.has(m.movieId));
+
 
   const friendName = friendProfile?.displayName || 'Friend';
 
@@ -229,6 +292,12 @@ export default function Compare() {
       />
 
       <CompareSection
+        title={`${friendName} Wants to Watch`}
+        desc={`${friendName} hasn't added anything to their queue yet.`}
+        movies={friendWatchlist}
+      />
+
+      <CompareSection
         title="Both Have Seen"
         desc="No films seen by both yet."
         movies={bothSeen}
@@ -240,11 +309,6 @@ export default function Compare() {
         movies={theySeenYouHavent}
       />
 
-      <CompareSection
-        title={`You've Seen`}
-        desc={`Nothing you've seen that ${friendName} hasn't.`}
-        movies={youSeenTheyHavent}
-      />
     </Page>
   );
 }
