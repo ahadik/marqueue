@@ -6,64 +6,72 @@ import MovieGrid from '../components/MovieGrid';
 import EmptyState from '../components/EmptyState';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 24px 48px;
+  padding: calc(${theme.headerHeight} + 32px) 16px 48px;
   max-width: 1200px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+`;
+
+const SearchWrapper = styled.div`
+  padding: 16px 8px;
 `;
 
 const SearchBar = styled.div`
   position: relative;
-  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid ${theme.border};
+  border-radius: ${theme.radius};
+`;
+
+const SearchIcon = styled.div`
+  color: ${theme.accent};
+  font-size: 12px;
+  pointer-events: none;
+  flex-shrink: 0;
 `;
 
 const SearchInput = styled.input`
   width: 100%;
-  padding: 14px 20px 14px 48px;
-  background: ${theme.bgCard};
-  border: 1px solid ${theme.border};
-  border-radius: ${theme.radius};
+  padding: 0;
+  background: transparent;
+  border: none;
   color: ${theme.text};
-  font-size: 13px;
+  font-size: 14px;
   font-family: ${theme.font};
   outline: none;
-  box-sizing: border-box;
-  transition: background 0.1s, border-color 0.1s;
   &::placeholder {
-    color: ${theme.textMuted};
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  &:focus {
-    background: ${theme.bg};
-    border-color: ${theme.textMuted};
+    color: ${theme.text};
+    opacity: 0.5;
+    font-size: 14px;
+    font-family: ${theme.font};
   }
 `;
 
-const SearchIcon = styled.div`
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: ${theme.textMuted};
-  font-size: 14px;
-  pointer-events: none;
+const SectionHeader = styled.div`
+  padding: 0 8px;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ${theme.font};
   color: ${theme.textMuted};
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin: 0 0 12px;
-  padding-bottom: 8px;
+  margin: 0;
+  padding: 8px 0;
   border-bottom: 1px solid ${theme.border};
 `;
 
 const Spinner = styled.div`
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: center;
   padding: 48px;
@@ -112,24 +120,30 @@ export default function Home() {
 
   return (
     <Page>
-      <SearchBar>
-        <SearchIcon>↳</SearchIcon>
-        <SearchInput
-          type="text"
-          placeholder="Search for a film…"
-          value={query}
-          onChange={(e) => handleSearch(e.target.value)}
-          autoFocus
-        />
-      </SearchBar>
+      <SearchWrapper>
+        <SearchBar>
+          <SearchIcon>↳</SearchIcon>
+          <SearchInput
+            type="text"
+            placeholder="Search for a film"
+            value={query}
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+        </SearchBar>
+      </SearchWrapper>
+
+      <SectionHeader>
+        <SectionTitle>
+          {showSearch
+            ? loading
+              ? 'Searching…'
+              : `Results — ${results.length}`
+            : 'Popular Now'}
+        </SectionTitle>
+      </SectionHeader>
 
       {showSearch ? (
         <>
-          <SectionTitle>
-            {loading
-              ? 'Searching…'
-              : `Results — ${results.length}`}
-          </SectionTitle>
           {loading ? (
             <Spinner>Searching…</Spinner>
           ) : results.length > 0 ? (
@@ -140,7 +154,6 @@ export default function Home() {
         </>
       ) : (
         <>
-          <SectionTitle>Popular Now</SectionTitle>
           {popularLoading ? (
             <Spinner>Loading…</Spinner>
           ) : (

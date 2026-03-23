@@ -9,28 +9,20 @@ const Card = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: row;
-  border-radius: ${theme.radius};
-  transition: background 0.1s;
-  &:hover {
-    background: ${theme.bgCardHover};
-  }
-
-  @media (min-width: 640px) {
-    flex-direction: column;
-  }
+  border-radius: ${theme.radiusCard};
+  padding: 8px;
+  gap: 8px;
+  align-items: flex-end;
 `;
 
 const PosterWrapper = styled.div`
   position: relative;
-  width: 42%;
+  width: 166px;
+  height: 249px;
   flex-shrink: 0;
-  aspect-ratio: 2/3;
   background: ${theme.bgInput};
   overflow: hidden;
-
-  @media (min-width: 640px) {
-    width: 100%;
-  }
+  border-radius: ${theme.radius};
 `;
 
 const Poster = styled.img`
@@ -38,6 +30,7 @@ const Poster = styled.img`
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: ${theme.radius};
 `;
 
 const NoPoster = styled.div`
@@ -54,79 +47,72 @@ const NoPoster = styled.div`
   padding: 16px;
 `;
 
-const Badge = styled.div`
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 2px 6px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: ${theme.radiusSm};
-  background: ${(p) => (p.$type === 'seen' ? theme.seenBg : theme.watchlistBg)};
-  color: ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
-  border: 1px solid ${(p) => (p.$type === 'seen' ? theme.seen : theme.watchlist)};
-`;
-
 const InfoSide = styled.div`
   flex: 1;
-  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 0;
+  align-self: stretch;
+  min-width: 0;
 `;
 
 const ActionsRow = styled.div`
   display: flex;
-  gap: 6px;
+  gap: 8px;
   justify-content: flex-end;
 `;
 
 const BottomContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 12px;
+  padding: 8px 4px;
 `;
 
 const Title = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: clamp(16px, 3.5vw, 24px);
+  font-size: 30px;
   font-weight: 400;
   color: ${theme.text};
-  line-height: 1.2;
-
-  @media (min-width: 640px) {
-    font-size: clamp(14px, 1.4vw, 20px);
-  }
+  line-height: 36px;
+  letter-spacing: -0.01em;
 `;
 
 const Meta = styled.div`
-  font-size: 11px;
-  color: ${theme.textMuted};
+  font-family: ${theme.font};
+  font-size: 14px;
+  color: ${theme.text};
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 `;
 
+const MetaYear = styled.span`
+  opacity: 0.5;
+`;
+
+const MetaDash = styled.span``;
+
 const Rating = styled.span`
-  color: ${theme.accent};
-  font-weight: 700;
+  color: ${theme.ratingOrange};
 `;
 
 const ActionBtn = styled.button`
-  padding: 5px 10px;
-  border-radius: ${theme.radiusSm};
-  border: 1px solid ${(p) => p.$borderColor || 'rgba(240,236,227,0.35)'};
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: ${theme.radius};
+  border: 1px solid ${(p) => p.$borderColor || 'rgba(255,242,212,0.6)'};
   background: transparent;
   color: ${(p) => p.$color || theme.text};
-  font-size: 10px;
+  font-size: 12px;
   font-family: ${theme.font};
-  letter-spacing: 0.04em;
   cursor: pointer;
   transition: opacity 0.1s;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   &:hover {
     opacity: 0.7;
   }
@@ -167,10 +153,6 @@ export default function MovieCard({ movie, showActions = true }) {
         ) : (
           <NoPoster>{formatted.title}</NoPoster>
         )}
-        {inSeen && <Badge $type="seen">Seen</Badge>}
-        {!inSeen && inWatchlist && (
-          <Badge $type="watchlist">Queue</Badge>
-        )}
       </PosterWrapper>
 
       <InfoSide>
@@ -207,7 +189,7 @@ export default function MovieCard({ movie, showActions = true }) {
             ) : (
               <ActionBtn
                 $color={theme.accent}
-                $borderColor={theme.accent}
+                $borderColor={theme.accentMuted}
                 disabled={loading || inSeen}
                 onClick={() => handle(() => addToWatchlist(formatted))}
               >
@@ -220,8 +202,8 @@ export default function MovieCard({ movie, showActions = true }) {
         <BottomContent>
           <Title>{formatted.title}</Title>
           <Meta>
-            {year && <span>{year}</span>}
-            {year && formatted.voteAverage > 0 && <span>–</span>}
+            {year && <MetaYear>{year}</MetaYear>}
+            {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
             {formatted.voteAverage > 0 && (
               <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
             )}
