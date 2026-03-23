@@ -2,16 +2,23 @@ import React from 'react';
 import styled from 'styled-components';
 import MovieCard from './MovieCard';
 
-const List = styled.div`
-  display: flex;
-  flex-direction: column;
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 8px;
-  padding: 12px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
 `;
 
 export default function MovieGrid({ movies, showActions = true }) {
   return (
-    <List>
+    <Grid>
       {movies.map((movie) => (
         <MovieCard
           key={movie.id ?? movie.movieId}
@@ -19,6 +26,6 @@ export default function MovieGrid({ movies, showActions = true }) {
           showActions={showActions}
         />
       ))}
-    </List>
+    </Grid>
   );
 }

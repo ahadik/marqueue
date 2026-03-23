@@ -21,12 +21,13 @@ const SearchInput = styled.input`
   padding: 14px 20px 14px 48px;
   background: ${theme.bgCard};
   border: 1px solid ${theme.border};
+  border-radius: ${theme.radius};
   color: ${theme.text};
   font-size: 13px;
   font-family: ${theme.font};
   outline: none;
   box-sizing: border-box;
-  transition: background 0.1s;
+  transition: background 0.1s, border-color 0.1s;
   &::placeholder {
     color: ${theme.textMuted};
     font-size: 10px;
@@ -35,6 +36,7 @@ const SearchInput = styled.input`
   }
   &:focus {
     background: ${theme.bg};
+    border-color: ${theme.textMuted};
   }
 `;
 

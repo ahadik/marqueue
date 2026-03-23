@@ -17,7 +17,7 @@ export const theme = {
   dangerBg: 'rgba(204,34,0,0.1)',
   radius: '10px',
   radiusSm: '6px',
-  headerHeight: '48px',
+  headerHeight: '84px',
   font: "rl-limo, monospace",
   fontDisplay: "parabolica, Georgia, serif",
 };

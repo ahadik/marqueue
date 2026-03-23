@@ -9,24 +9,34 @@ const Nav = styled.header`
   top: 0;
   left: 0;
   right: 0;
-  height: ${theme.headerHeight};
   background: ${theme.bg};
   border-bottom: 1px solid ${theme.border};
-  display: flex;
-  align-items: center;
   padding: 0 24px;
-  gap: 32px;
   z-index: 100;
 `;
 
+const TopRow = styled.div`
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const BottomRow = styled.div`
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+`;
+
 const Logo = styled(Link)`
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 700;
+  font-family: rl-limo, monospace;
   color: ${theme.text};
   text-decoration: none;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  flex-shrink: 0;
   span {
     color: ${theme.accent};
   }
@@ -35,7 +45,6 @@ const Logo = styled(Link)`
 const NavLinks = styled.nav`
   display: flex;
   gap: 24px;
-  flex: 1;
 `;
 
 const NavLink = styled(Link)`
@@ -45,57 +54,35 @@ const NavLink = styled(Link)`
   text-transform: uppercase;
   color: ${(p) => (p.$active ? theme.text : theme.textMuted)};
   text-decoration: none;
-  border-bottom: 1px solid ${(p) => (p.$active ? theme.text : 'transparent')};
-  padding-bottom: 1px;
+  border-bottom: 2px solid ${(p) => (p.$active ? theme.accent : 'transparent')};
+  padding-bottom: 2px;
   transition: color 0.1s;
   &:hover {
     color: ${theme.text};
   }
 `;
 
-const UserSection = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-`;
-
 const Avatar = styled.img`
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   border: 1px solid ${theme.border};
   display: block;
+  object-fit: cover;
 `;
 
 const AvatarFallback = styled.div`
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
-`;
-
-const LogoutBtn = styled.button`
-  background: none;
-  border: 1px solid ${theme.border};
-  color: ${theme.text};
-  padding: 4px 10px;
-  font-size: 10px;
-  font-weight: 700;
-  font-family: ${theme.font};
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.1s, color 0.1s;
-  &:hover {
-    background: ${theme.text};
-    color: ${theme.bg};
-  }
 `;
 
 export default function Header() {
@@ -110,26 +97,27 @@ export default function Header() {
 
   return (
     <Nav>
-      <Logo to="/">
-        Mar<span>queue</span>
-      </Logo>
-      <NavLinks>
-        {navItems.map(({ to, label }) => (
-          <NavLink key={to} to={to} $active={location.pathname === to}>
-            {label}
-          </NavLink>
-        ))}
-      </NavLinks>
-      <UserSection>
+      <TopRow>
+        <Logo to="/">
+          Mar<span>queue</span>
+        </Logo>
         {user?.photoURL ? (
-          <Avatar src={user.photoURL} alt={user.displayName} />
+          <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
         ) : (
-          <AvatarFallback>
+          <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
             {user?.displayName?.[0]?.toUpperCase() || '?'}
           </AvatarFallback>
         )}
-        <LogoutBtn onClick={logout}>Sign out</LogoutBtn>
-      </UserSection>
+      </TopRow>
+      <BottomRow>
+        <NavLinks>
+          {navItems.map(({ to, label }) => (
+            <NavLink key={to} to={to} $active={location.pathname === to}>
+              {label}
+            </NavLink>
+          ))}
+        </NavLinks>
+      </BottomRow>
     </Nav>
   );
 }
