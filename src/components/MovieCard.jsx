@@ -4,6 +4,8 @@ import { theme } from '../theme';
 import { IMG_BASE, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
 
+const POSTER_H = 249;
+
 const Card = styled.div`
   background: ${theme.bgCard};
   overflow: hidden;
@@ -13,6 +15,7 @@ const Card = styled.div`
   padding: 8px;
   gap: 8px;
   align-items: flex-end;
+  max-height: ${POSTER_H + 16}px;
 `;
 
 const PosterWrapper = styled.div`
@@ -54,6 +57,7 @@ const InfoSide = styled.div`
   justify-content: space-between;
   align-self: stretch;
   min-width: 0;
+  overflow: hidden;
 `;
 
 const ActionsRow = styled.div`
@@ -67,15 +71,20 @@ const BottomContent = styled.div`
   flex-direction: column;
   gap: 12px;
   padding: 8px 4px;
+  overflow: hidden;
 `;
 
 const Title = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 400;
   color: ${theme.text};
-  line-height: 36px;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 `;
 
 const Meta = styled.div`
@@ -101,8 +110,8 @@ const ActionBtn = styled.button`
   flex: 1;
   padding: 10px 8px;
   border-radius: ${theme.radius};
-  border: 1px solid ${(p) => p.$borderColor || 'rgba(255,242,212,0.6)'};
-  background: transparent;
+  border: none;
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
   color: ${(p) => p.$color || theme.text};
   font-size: 12px;
   font-family: ${theme.font};
@@ -161,39 +170,39 @@ export default function MovieCard({ movie, showActions = true }) {
             {inSeen ? (
               <ActionBtn
                 $color={theme.seen}
-                $borderColor={theme.seen}
+                $bg={theme.seenBg}
                 disabled={loading}
                 onClick={() => handle(() => removeFromSeen(formatted.movieId))}
               >
-                ✓ seen
+                ✓ Seen
               </ActionBtn>
             ) : (
               <ActionBtn
                 disabled={loading}
                 onClick={() => handle(() => addToSeen(formatted))}
               >
-                mark seen
+                Mark seen
               </ActionBtn>
             )}
             {inWatchlist ? (
               <ActionBtn
                 $color={theme.watchlist}
-                $borderColor={theme.watchlist}
+                $bg={theme.watchlistBg}
                 disabled={loading}
                 onClick={() =>
                   handle(() => removeFromWatchlist(formatted.movieId))
                 }
               >
-                ✓ queue
+                ✓ Queue
               </ActionBtn>
             ) : (
               <ActionBtn
                 $color={theme.accent}
-                $borderColor={theme.accentMuted}
+                $bg={'rgba(254,178,0,0.1)'}
                 disabled={loading || inSeen}
                 onClick={() => handle(() => addToWatchlist(formatted))}
               >
-                + queue
+                + Queue
               </ActionBtn>
             )}
           </ActionsRow>

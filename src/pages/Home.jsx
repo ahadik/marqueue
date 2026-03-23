@@ -52,6 +52,20 @@ const SearchInput = styled.input`
   }
 `;
 
+const ClearBtn = styled.button`
+  background: none;
+  border: none;
+  color: ${theme.textMuted};
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+  flex-shrink: 0;
+  line-height: 1;
+  &:hover {
+    color: ${theme.text};
+  }
+`;
+
 const SectionHeader = styled.div`
   padding: 0 8px;
 `;
@@ -129,6 +143,9 @@ export default function Home() {
             value={query}
             onChange={(e) => handleSearch(e.target.value)}
           />
+          {query && (
+            <ClearBtn onClick={() => handleSearch('')}>✕</ClearBtn>
+          )}
         </SearchBar>
       </SearchWrapper>
 

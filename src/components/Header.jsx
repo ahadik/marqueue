@@ -10,8 +10,13 @@ const Nav = styled.header`
   left: 0;
   right: 0;
   background: ${theme.bg};
-  padding: 0 16px;
   z-index: 100;
+`;
+
+const NavInner = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
 `;
 
 const TopRow = styled.div`
@@ -97,27 +102,29 @@ export default function Header() {
 
   return (
     <Nav>
-      <TopRow>
-        <Logo to="/">
-          Mar<span>queue</span>
-        </Logo>
-        {user?.photoURL ? (
-          <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
-        ) : (
-          <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
-            {user?.displayName?.[0]?.toUpperCase() || '?'}
-          </AvatarFallback>
-        )}
-      </TopRow>
-      <BottomRow>
-        <NavLinks>
-          {navItems.map(({ to, label }) => (
-            <NavLink key={to} to={to} $active={location.pathname === to}>
-              {label}
-            </NavLink>
-          ))}
-        </NavLinks>
-      </BottomRow>
+      <NavInner>
+        <TopRow>
+          <Logo to="/">
+            Mar<span>queue</span>
+          </Logo>
+          {user?.photoURL ? (
+            <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
+          ) : (
+            <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
+              {user?.displayName?.[0]?.toUpperCase() || '?'}
+            </AvatarFallback>
+          )}
+        </TopRow>
+        <BottomRow>
+          <NavLinks>
+            {navItems.map(({ to, label }) => (
+              <NavLink key={to} to={to} $active={location.pathname === to}>
+                {label}
+              </NavLink>
+            ))}
+          </NavLinks>
+        </BottomRow>
+      </NavInner>
     </Nav>
   );
 }
