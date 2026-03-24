@@ -192,6 +192,7 @@ const StudioLogo = styled.div`
     max-height: 60%;
     object-fit: contain;
     display: block;
+    filter: brightness(0) invert(1);
   }
 `;
 
@@ -218,47 +219,25 @@ const StudioLabel = styled.span`
   max-width: 120px;
 `;
 
-// Curated dark backgrounds for white/colorless logos, picked by studio id
-const STUDIO_FALLBACK_COLORS = [
-  '#1c2f4a', '#2e1c4a', '#1c3a2e', '#3a1c1c',
-  '#2a281c', '#1c2e3a', '#3a2a1c', '#1c3535',
-];
-
-function studioFallbackColor(id) {
-  return STUDIO_FALLBACK_COLORS[id % STUDIO_FALLBACK_COLORS.length];
-}
-
-function extractDominantColor(imageUrl) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const size = 40;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, size, size);
-        const data = ctx.getImageData(0, 0, size, size).data;
-        let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3] < 20) continue; // skip transparent
-          const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
-          if (brightness > 230) continue; // skip near-white
-          r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
-        }
-        if (count < 30) { resolve(null); return; }
-        const factor = 0.35;
-        resolve(`rgb(${Math.round(r / count * factor)},${Math.round(g / count * factor)},${Math.round(b / count * factor)})`);
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = imageUrl;
-  });
-}
+const STUDIO_COLORS = {
+  2:      '#0a3278', // Disney — royal blue
+  3:      '#0a2d7a', // Pixar — deep indigo-blue
+  4:      '#0f3a5c', // Paramount — steel blue
+  12:     '#6b0e1e', // New Line — deep crimson
+  14:     '#2a1b5c', // Miramax — deep indigo
+  25:     '#7a2008', // 20th Century — dark rust
+  33:     '#0a2b6e', // Universal — dark navy
+  34:     '#1a3a5a', // Columbia — slate blue
+  174:    '#0f2d6e', // Warner Bros. — dark blue
+  420:    '#7a0f1a', // Marvel Studios — dark red
+  1632:   '#4a1060', // Lionsgate — dark purple
+  2739:   '#004d56', // IFC Films — dark teal
+  3287:   '#0f0f3a', // Blumhouse — near-black navy
+  10146:  '#1e3d10', // Focus Features — dark forest green
+  10342:  '#0e3d1c', // Studio Ghibli — deep green
+  41077:  '#2e2420', // A24 — warm dark brown
+  108222: '#5a0f2e', // Annapurna — dark burgundy
+};
 
 let debounceTimer;
 
@@ -277,18 +256,8 @@ export default function Home() {
       .then(setPopular)
       .finally(() => setPopularLoading(false));
     getGenresWithPosters().then(setGenres);
-    getStudiosWithLogos().then(async (list) => {
-      setStudios(list.map(s => ({ ...s, bgColor: studioFallbackColor(s.id) })));
-      const colors = await Promise.all(
-        list.map(s => s.logoPath
-          ? extractDominantColor(`${LOGO_BASE}${s.logoPath}`)
-          : Promise.resolve(null)
-        )
-      );
-      setStudios(list.map((s, i) => ({
-        ...s,
-        bgColor: colors[i] || studioFallbackColor(s.id),
-      })));
+    getStudiosWithLogos().then(list => {
+      setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a' })));
     });
   }, []);
 
