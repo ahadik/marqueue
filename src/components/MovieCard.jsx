@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { theme } from '../theme';
 import { IMG_BASE, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
+import MovieDetailModal from './MovieDetailModal';
 
 const POSTER_H = 249;
 
@@ -16,6 +17,11 @@ const Card = styled.div`
   gap: 8px;
   align-items: flex-start;
   max-height: ${POSTER_H + 16}px;
+  cursor: pointer;
+  transition: background 0.15s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
 `;
 
 const PosterWrapper = styled.div`
@@ -135,6 +141,7 @@ export default function MovieCard({ movie, showActions = true }) {
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
     useMovieLists();
   const [loading, setLoading] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -151,7 +158,11 @@ export default function MovieCard({ movie, showActions = true }) {
   }
 
   return (
-    <Card>
+    <>
+    {showDetail && (
+      <MovieDetailModal movie={movie} onClose={() => setShowDetail(false)} />
+    )}
+    <Card onClick={() => setShowDetail(true)}>
       <PosterWrapper>
         {formatted.posterPath ? (
           <Poster
@@ -177,7 +188,7 @@ export default function MovieCard({ movie, showActions = true }) {
         </BottomContent>
 
         {showActions && (
-          <ActionsRow>
+          <ActionsRow onClick={(e) => e.stopPropagation()}>
             {inSeen ? (
               <ActionBtn
                 $color={theme.seen}
@@ -220,5 +231,6 @@ export default function MovieCard({ movie, showActions = true }) {
         )}
       </InfoSide>
     </Card>
+    </>
   );
 }
