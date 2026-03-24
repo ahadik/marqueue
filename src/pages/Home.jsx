@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../theme';
-import { searchMovies, getPopularMovies } from '../api/tmdb';
+import { searchMovies, getPopularMovies, getGenresWithPosters, IMG_BASE } from '../api/tmdb';
 import MovieGrid from '../components/MovieGrid';
 import EmptyState from '../components/EmptyState';
 
@@ -34,9 +35,12 @@ const SearchBar = styled.div`
 
 const SearchIcon = styled.div`
   color: ${theme.accent};
-  font-size: 12px;
   pointer-events: none;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  position: relative;
+  top: 1px;
 `;
 
 const SearchInput = styled.input`
@@ -96,12 +100,65 @@ const Spinner = styled.div`
   color: ${theme.textMuted};
 `;
 
+const GenreScroll = styled.div`
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 8px 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const GenreTile = styled.button`
+  flex-shrink: 0;
+  width: 100px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+`;
+
+const GenrePoster = styled.div`
+  width: 100px;
+  height: 140px;
+  border-radius: ${theme.radius};
+  overflow: hidden;
+  background: ${theme.bgCard};
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
+const GenreLabel = styled.span`
+  font-size: 11px;
+  font-family: ${theme.font};
+  color: ${theme.textMuted};
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
+`;
+
 let debounceTimer;
 
 export default function Home() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [popular, setPopular] = useState([]);
+  const [genres, setGenres] = useState([]);
   const [loading, setLoading] = useState(false);
   const [popularLoading, setPopularLoading] = useState(true);
 
@@ -109,6 +166,7 @@ export default function Home() {
     getPopularMovies()
       .then(setPopular)
       .finally(() => setPopularLoading(false));
+    getGenresWithPosters().then(setGenres);
   }, []);
 
   const handleSearch = useCallback((value) => {
@@ -140,7 +198,7 @@ export default function Home() {
     <Page>
       <SearchWrapper>
         <SearchBar>
-          <SearchIcon>↳</SearchIcon>
+          <SearchIcon><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></SearchIcon>
           <SearchInput
             type="text"
             placeholder="Search for a film"
@@ -153,15 +211,15 @@ export default function Home() {
         </SearchBar>
       </SearchWrapper>
 
-      <SectionHeader>
-        <SectionTitle>
-          {showSearch
-            ? loading
-              ? 'Searching…'
-              : `Results — ${results.length}`
-            : 'Popular Now'}
-        </SectionTitle>
-      </SectionHeader>
+      {showSearch ? (
+        <>
+          <SectionHeader>
+            <SectionTitle>
+              {loading ? 'Searching…' : `Results — ${results.length}`}
+            </SectionTitle>
+          </SectionHeader>
+        </>
+      ) : null}
 
       {showSearch ? (
         <>
@@ -175,6 +233,33 @@ export default function Home() {
         </>
       ) : (
         <>
+          {genres.length > 0 && (
+            <>
+              <SectionHeader>
+                <SectionTitle>Explore by Genre</SectionTitle>
+              </SectionHeader>
+              <GenreScroll>
+                {genres.map((g) => (
+                  <GenreTile key={g.id} onClick={() => navigate(`/genre/${g.id}`)}>
+                    <GenrePoster>
+                      {g.posterPath && (
+                        <img
+                          src={`${IMG_BASE}${g.posterPath}`}
+                          alt={g.representativeTitle || g.name}
+                          loading="lazy"
+                        />
+                      )}
+                    </GenrePoster>
+                    <GenreLabel>{g.name}</GenreLabel>
+                  </GenreTile>
+                ))}
+              </GenreScroll>
+            </>
+          )}
+
+          <SectionHeader>
+            <SectionTitle>Popular Now</SectionTitle>
+          </SectionHeader>
           {popularLoading ? (
             <Spinner>Loading…</Spinner>
           ) : (

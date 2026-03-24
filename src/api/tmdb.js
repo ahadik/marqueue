@@ -21,6 +21,68 @@ export async function getPopularMovies() {
   return data.results || [];
 }
 
+export async function getGenres() {
+  const data = await tmdbFetch('/genre/movie/list?language=en-US');
+  return data.genres || [];
+}
+
+export async function getMoviesByGenre(genreId, page = 1) {
+  const data = await tmdbFetch(
+    `/discover/movie?with_genres=${genreId}&language=en-US&sort_by=popularity.desc&page=${page}&include_adult=false`
+  );
+  return data.results || [];
+}
+
+export async function getGenresWithPosters() {
+  const [genres, page1, page2, page3] = await Promise.all([
+    getGenres(),
+    tmdbFetch('/movie/popular?language=en-US&page=1'),
+    tmdbFetch('/movie/popular?language=en-US&page=2'),
+    tmdbFetch('/movie/popular?language=en-US&page=3'),
+  ]);
+  const allMovies = [
+    ...(page1.results || []),
+    ...(page2.results || []),
+    ...(page3.results || []),
+  ];
+  const used = new Set();
+  const results = genres.map((g) => {
+    const movie = allMovies.find(
+      (m) => m.genre_ids?.includes(g.id) && m.poster_path && !used.has(m.id)
+    );
+    if (movie) used.add(movie.id);
+    return {
+      ...g,
+      posterPath: movie?.poster_path || null,
+      representativeTitle: movie?.title || null,
+    };
+  });
+
+  const missing = results.filter((g) => !g.posterPath);
+  if (missing.length > 0) {
+    const fills = await Promise.all(
+      missing.map((g) =>
+        tmdbFetch(
+          `/discover/movie?with_genres=${g.id}&language=en-US&sort_by=popularity.desc&page=1&include_adult=false`
+        ).then((d) => {
+          const movie = (d.results || []).find((m) => m.poster_path && !used.has(m.id));
+          if (movie) used.add(movie.id);
+          return { id: g.id, posterPath: movie?.poster_path || null, title: movie?.title || null };
+        })
+      )
+    );
+    const fillMap = Object.fromEntries(fills.map((f) => [f.id, f]));
+    for (const g of results) {
+      if (!g.posterPath && fillMap[g.id]?.posterPath) {
+        g.posterPath = fillMap[g.id].posterPath;
+        g.representativeTitle = fillMap[g.id].title;
+      }
+    }
+  }
+
+  return results;
+}
+
 export function formatMovie(movie) {
   return {
     movieId: String(movie.id),
