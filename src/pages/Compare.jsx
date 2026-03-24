@@ -8,22 +8,29 @@ import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 24px 48px;
+  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
   max-width: 1200px;
+  @media (min-width: 600px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 `;
 
 const BackBtn = styled.button`
   background: none;
   border: none;
-  color: ${theme.textMuted};
+  color: ${theme.textDimmed};
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-family: ${theme.font};
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0;
-  margin-bottom: 24px;
+  padding: 8px;
+  align-self: flex-start;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -32,61 +39,69 @@ const BackBtn = styled.button`
   }
 `;
 
+const TitleSection = styled.div`
+  padding: 0 8px;
+`;
+
 const PageTitle = styled.h1`
-  font-size: 14px;
-  font-weight: 700;
+  font-family: ${theme.fontDisplay};
+  font-size: 24px;
+  font-weight: 400;
   color: ${theme.text};
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   margin: 0 0 4px;
 `;
 
 const Subtitle = styled.p`
-  font-size: 10px;
-  color: ${theme.textMuted};
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin: 0 0 40px;
-  line-height: 1.8;
+  font-size: 14px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+  margin: 0;
+  line-height: 1.6;
 `;
 
 const Section = styled.section`
-  margin-bottom: 40px;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 `;
 
 const SectionHeader = styled.div`
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
+  padding: 8px 0;
   border-bottom: 1px solid ${theme.border};
 `;
 
 const SectionTitle = styled.h2`
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ${theme.font};
   color: ${theme.textMuted};
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
 `;
 
 const SectionCount = styled.span`
-  font-size: 10px;
-  color: ${theme.textMuted};
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
 `;
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 1px;
-  border: 1px solid ${theme.border};
+  gap: 8px;
 `;
 
 const MovieCard = styled.div`
   background: ${theme.bgCard};
   overflow: hidden;
+  border-radius: ${theme.radius};
+  display: flex;
+  flex-direction: column;
   transition: background 0.1s;
   &:hover {
     background: ${theme.bgCardHover};
@@ -98,6 +113,7 @@ const Poster = styled.img`
   aspect-ratio: 2/3;
   object-fit: cover;
   display: block;
+  border-radius: ${theme.radius} ${theme.radius} 0 0;
 `;
 
 const NoPoster = styled.div`
@@ -108,45 +124,77 @@ const NoPoster = styled.div`
   align-items: center;
   justify-content: center;
   color: ${theme.textMuted};
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
   padding: 12px;
   text-align: center;
   box-sizing: border-box;
 `;
 
+const CardInfo = styled.div`
+  padding: 10px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+`;
+
 const MovieTitle = styled.div`
-  padding: 6px 8px;
-  font-size: 9px;
-  font-weight: 700;
+  font-family: ${theme.fontDisplay};
+  font-size: 13px;
+  font-weight: 400;
   color: ${theme.text};
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  line-height: 1.4;
-  border-top: 1px solid ${theme.border};
+  line-height: 1.3;
+  margin-bottom: 10px;
 `;
 
-const Divider = styled.hr`
+const ButtonRow = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+`;
+
+const CardBtn = styled.button`
+  width: 100%;
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
+  color: ${(p) => p.$color || theme.text};
   border: none;
-  border-top: 1px solid ${theme.borderMuted};
-  margin: 0 0 40px;
+  border-radius: ${theme.radiusSm};
+  padding: 8px;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: opacity 0.1s;
+  &:hover {
+    opacity: 0.7;
+  }
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 `;
 
 const Spinner = styled.div`
   text-align: center;
   padding: 80px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: ${theme.textMuted};
 `;
 
 function CompareCard({ movie }) {
+  const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } = useMovieLists();
+  const inSeen = isInSeen(movie.movieId);
+  const inWatchlist = isInWatchlist(movie.movieId);
+
   return (
     <MovieCard>
       {movie.posterPath ? (
@@ -158,7 +206,29 @@ function CompareCard({ movie }) {
       ) : (
         <NoPoster>{movie.title}</NoPoster>
       )}
-      <MovieTitle>{movie.title}</MovieTitle>
+      <CardInfo>
+        <MovieTitle>{movie.title}</MovieTitle>
+        <ButtonRow>
+          {inSeen ? (
+            <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => removeFromSeen(movie.movieId)}>
+              ✓ Seen
+            </CardBtn>
+          ) : (
+            <CardBtn onClick={() => addToSeen(movie)}>
+              Seen
+            </CardBtn>
+          )}
+          {inWatchlist ? (
+            <CardBtn $color={theme.watchlist} $bg={theme.watchlistBg} onClick={() => removeFromWatchlist(movie.movieId)}>
+              ✓ Queue
+            </CardBtn>
+          ) : (
+            <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} disabled={inSeen} onClick={() => addToWatchlist(movie)}>
+              + Queue
+            </CardBtn>
+          )}
+        </ButtonRow>
+      </CardInfo>
     </MovieCard>
   );
 }
@@ -200,7 +270,7 @@ export default function Compare() {
   const bothWatchlist = myWatchlist.filter((m) => friendWatchIds.has(m.movieId));
   const bothSeen = mySeen.filter((m) => friendSeenIds.has(m.movieId));
   const theySeenYouHavent = friendSeen.filter((m) => !mySeenIds.has(m.movieId));
-  const youSeenTheyHavent = mySeen.filter((m) => !friendSeenIds.has(m.movieId));
+
 
   const friendName = friendProfile?.displayName || 'Friend';
 
@@ -208,10 +278,12 @@ export default function Compare() {
     <Page>
       <BackBtn onClick={() => navigate('/friends')}>← Friends</BackBtn>
 
-      <PageTitle>You & {friendName}</PageTitle>
-      <Subtitle>
-        Where your tastes overlap.
-      </Subtitle>
+      <TitleSection>
+        <PageTitle>You & {friendName}</PageTitle>
+        <Subtitle>
+          Where your tastes overlap.
+        </Subtitle>
+      </TitleSection>
 
       <CompareSection
         title="Both Want to Watch"
@@ -219,7 +291,11 @@ export default function Compare() {
         movies={bothWatchlist}
       />
 
-      <Divider />
+      <CompareSection
+        title={`${friendName} Wants to Watch`}
+        desc={`${friendName} hasn't added anything to their queue yet.`}
+        movies={friendWatchlist}
+      />
 
       <CompareSection
         title="Both Have Seen"
@@ -227,21 +303,12 @@ export default function Compare() {
         movies={bothSeen}
       />
 
-      <Divider />
-
       <CompareSection
         title={`${friendName} Has Seen`}
         desc={`Nothing ${friendName} has seen that you haven't.`}
         movies={theySeenYouHavent}
       />
 
-      <Divider />
-
-      <CompareSection
-        title={`You've Seen`}
-        desc={`Nothing you've seen that ${friendName} hasn't.`}
-        movies={youSeenTheyHavent}
-      />
     </Page>
   );
 }

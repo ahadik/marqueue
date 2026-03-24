@@ -8,10 +8,11 @@ const Wrap = styled.div`
   align-items: center;
   justify-content: center;
   padding: 64px 24px;
-  color: ${theme.textMuted};
+  color: ${theme.textDimmed};
   text-align: center;
   gap: 16px;
-  border: 1px solid ${theme.borderMuted};
+  border: 1px solid ${theme.border};
+  border-radius: ${theme.radius};
 `;
 
 const Icon = styled.div`
@@ -20,12 +21,12 @@ const Icon = styled.div`
 `;
 
 const Message = styled.p`
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-family: ${theme.font};
+  letter-spacing: 0.04em;
   margin: 0;
   max-width: 300px;
-  line-height: 2;
+  line-height: 1.6;
 `;
 
 export default function EmptyState({ icon = '—', message }) {

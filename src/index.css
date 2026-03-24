@@ -4,11 +4,11 @@
 
 body {
   margin: 0;
-  font-family: rl-limo, monospace;
+  font-family: parabolica-text, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #1a1816;
-  color: #f0ece3;
+  background: #2d2628;
+  color: #fff2d4;
 }
 
 #root {
