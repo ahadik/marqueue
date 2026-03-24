@@ -191,8 +191,6 @@ const StudioLogo = styled.div`
     max-height: 80%;
     object-fit: contain;
     display: block;
-    filter: brightness(0) invert(1);
-    opacity: 0.85;
   }
 `;
 
