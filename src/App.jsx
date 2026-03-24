@@ -9,6 +9,7 @@ import MyLists from './pages/MyLists';
 import Friends from './pages/Friends';
 import Compare from './pages/Compare';
 import Genre from './pages/Genre';
+import Studio from './pages/Studio';
 import AddFriend from './pages/AddFriend';
 
 function PrivateLayout({ children }) {
@@ -68,6 +69,14 @@ function AppRoutes() {
         element={
           <PrivateLayout>
             <Genre />
+          </PrivateLayout>
+        }
+      />
+      <Route
+        path="/studio/:companyId"
+        element={
+          <PrivateLayout>
+            <Studio />
           </PrivateLayout>
         }
       />

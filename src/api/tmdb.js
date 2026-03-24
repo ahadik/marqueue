@@ -1,6 +1,27 @@
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const BASE = 'https://api.themoviedb.org/3';
 export const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+export const LOGO_BASE = 'https://image.tmdb.org/t/p/w300';
+
+export const STUDIOS = [
+  { id: 2,      name: 'Disney' },
+  { id: 3,      name: 'Pixar' },
+  { id: 4,      name: 'Paramount' },
+  { id: 12,     name: 'New Line Cinema' },
+  { id: 25,     name: '20th Century' },
+  { id: 33,     name: 'Universal' },
+  { id: 34,     name: 'Columbia' },
+  { id: 174,    name: 'Warner Bros.' },
+  { id: 420,    name: 'Marvel Studios' },
+  { id: 1632,   name: 'Lionsgate' },
+  { id: 14,     name: 'Miramax' },
+  { id: 10342,  name: 'Studio Ghibli' },
+  { id: 41077,  name: 'A24' },
+  { id: 10146,  name: 'Focus Features' },
+  { id: 3287,   name: 'Blumhouse' },
+  { id: 108222, name: 'Annapurna' },
+  { id: 2739,   name: 'IFC Films' },
+];
 
 export const GENRE_MAP = {
   28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy',
@@ -93,6 +114,23 @@ export async function getGenresWithPosters() {
   }
 
   return results;
+}
+
+export async function getStudiosWithLogos() {
+  return Promise.all(
+    STUDIOS.map(s =>
+      tmdbFetch(`/company/${s.id}?language=en-US`)
+        .then(data => ({ ...s, logoPath: data.logo_path || null }))
+        .catch(() => ({ ...s, logoPath: null }))
+    )
+  );
+}
+
+export async function getMoviesByStudio(companyId, page = 1) {
+  const data = await tmdbFetch(
+    `/discover/movie?with_companies=${companyId}&language=en-US&sort_by=popularity.desc&page=${page}&include_adult=false`
+  );
+  return data.results || [];
 }
 
 export function formatMovie(movie) {
