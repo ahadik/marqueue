@@ -45,7 +45,7 @@ const SearchInput = styled.input`
   background: transparent;
   border: none;
   color: ${theme.text};
-  font-size: 14px;
+  font-size: 16px;
   font-family: ${theme.font};
   outline: none;
   &::placeholder {
