@@ -90,7 +90,7 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 `;
 
 const Spinner = styled.div`
@@ -107,11 +107,16 @@ const GenreScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
+  margin: 0 -8px;
   padding: 0 8px 4px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+  @media (min-width: 600px) {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
   }
 `;
 
@@ -158,11 +163,16 @@ const StudioScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
+  margin: 0 -8px;
   padding: 0 8px 4px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+  @media (min-width: 600px) {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
   }
 `;
 
@@ -214,11 +224,16 @@ const FriendsScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
+  margin: 0 -8px;
   padding: 0 8px 4px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+  @media (min-width: 600px) {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
   }
 `;
 
