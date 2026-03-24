@@ -21,6 +21,12 @@ export async function getPopularMovies() {
   return data.results || [];
 }
 
+export async function getMovieDetails(movieId) {
+  return tmdbFetch(
+    `/movie/${movieId}?language=en-US&append_to_response=credits`
+  );
+}
+
 export function formatMovie(movie) {
   return {
     movieId: String(movie.id),
