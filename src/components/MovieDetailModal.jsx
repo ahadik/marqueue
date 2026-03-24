@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { motion, useDragControls } from 'framer-motion';
@@ -238,7 +238,7 @@ export default function MovieDetailModal({ movie, onClose }) {
     return () => { cancelled = true; };
   }, [formatted.movieId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
