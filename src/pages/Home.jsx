@@ -180,15 +180,16 @@ const StudioLogo = styled.div`
   width: 120px;
   height: 64px;
   border-radius: ${theme.radius};
-  background: ${theme.bgCard};
+  background: ${props => props.$bgColor || theme.bgCard};
   border: 1px solid ${theme.border};
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: background 0.3s ease;
   img {
-    max-width: 80%;
-    max-height: 80%;
+    max-width: 60%;
+    max-height: 60%;
     object-fit: contain;
     display: block;
   }
@@ -217,6 +218,48 @@ const StudioLabel = styled.span`
   max-width: 120px;
 `;
 
+// Curated dark backgrounds for white/colorless logos, picked by studio id
+const STUDIO_FALLBACK_COLORS = [
+  '#1c2f4a', '#2e1c4a', '#1c3a2e', '#3a1c1c',
+  '#2a281c', '#1c2e3a', '#3a2a1c', '#1c3535',
+];
+
+function studioFallbackColor(id) {
+  return STUDIO_FALLBACK_COLORS[id % STUDIO_FALLBACK_COLORS.length];
+}
+
+function extractDominantColor(imageUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 40;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 20) continue; // skip transparent
+          const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          if (brightness > 230) continue; // skip near-white
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+        }
+        if (count < 30) { resolve(null); return; }
+        const factor = 0.35;
+        resolve(`rgb(${Math.round(r / count * factor)},${Math.round(g / count * factor)},${Math.round(b / count * factor)})`);
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = imageUrl;
+  });
+}
+
 let debounceTimer;
 
 export default function Home() {
@@ -234,7 +277,19 @@ export default function Home() {
       .then(setPopular)
       .finally(() => setPopularLoading(false));
     getGenresWithPosters().then(setGenres);
-    getStudiosWithLogos().then(setStudios);
+    getStudiosWithLogos().then(async (list) => {
+      setStudios(list.map(s => ({ ...s, bgColor: studioFallbackColor(s.id) })));
+      const colors = await Promise.all(
+        list.map(s => s.logoPath
+          ? extractDominantColor(`${LOGO_BASE}${s.logoPath}`)
+          : Promise.resolve(null)
+        )
+      );
+      setStudios(list.map((s, i) => ({
+        ...s,
+        bgColor: colors[i] || studioFallbackColor(s.id),
+      })));
+    });
   }, []);
 
   const handleSearch = useCallback((value) => {
@@ -333,7 +388,7 @@ export default function Home() {
               <StudioScroll>
                 {studios.map((s) => (
                   <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
-                    <StudioLogo>
+                    <StudioLogo $bgColor={s.bgColor}>
                       {s.logoPath
                         ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
                         : <StudioLogoText>{s.name}</StudioLogoText>
