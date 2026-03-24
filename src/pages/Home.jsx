@@ -29,7 +29,7 @@ const SearchBar = styled.div`
   align-items: center;
   gap: 10px;
   padding: 16px;
-  border: 1px solid ${theme.border};
+  background: rgba(255,242,212,0.1);
   border-radius: ${theme.radius};
 `;
 
@@ -181,7 +181,6 @@ const StudioLogo = styled.div`
   height: 64px;
   border-radius: ${theme.radius};
   background: ${props => props.$bgColor || theme.bgCard};
-  border: 1px solid ${theme.border};
   display: flex;
   align-items: center;
   justify-content: center;
