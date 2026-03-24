@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../theme';
-import { searchMovies, getPopularMovies, getGenresWithPosters, IMG_BASE } from '../api/tmdb';
+import { searchMovies, getPopularMovies, getGenresWithPosters, getStudiosWithLogos, IMG_BASE, LOGO_BASE } from '../api/tmdb';
 import MovieGrid from '../components/MovieGrid';
 import EmptyState from '../components/EmptyState';
 
@@ -151,6 +151,74 @@ const GenreLabel = styled.span`
   max-width: 100px;
 `;
 
+const StudioScroll = styled.div`
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 8px 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const StudioTile = styled.button`
+  flex-shrink: 0;
+  width: 120px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+`;
+
+const StudioLogo = styled.div`
+  width: 120px;
+  height: 64px;
+  border-radius: ${theme.radius};
+  background: ${theme.bgCard};
+  border: 1px solid ${theme.border};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  img {
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+  }
+`;
+
+const StudioLogoText = styled.span`
+  font-size: 11px;
+  font-family: ${theme.font};
+  color: ${theme.accent};
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 0 8px;
+  line-height: 1.2;
+`;
+
+const StudioLabel = styled.span`
+  font-size: 11px;
+  font-family: ${theme.font};
+  color: ${theme.textMuted};
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+`;
+
 let debounceTimer;
 
 export default function Home() {
@@ -159,6 +227,7 @@ export default function Home() {
   const [results, setResults] = useState([]);
   const [popular, setPopular] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [studios, setStudios] = useState([]);
   const [loading, setLoading] = useState(false);
   const [popularLoading, setPopularLoading] = useState(true);
 
@@ -167,6 +236,7 @@ export default function Home() {
       .then(setPopular)
       .finally(() => setPopularLoading(false));
     getGenresWithPosters().then(setGenres);
+    getStudiosWithLogos().then(setStudios);
   }, []);
 
   const handleSearch = useCallback((value) => {
@@ -254,6 +324,27 @@ export default function Home() {
                   </GenreTile>
                 ))}
               </GenreScroll>
+            </>
+          )}
+
+          {studios.length > 0 && (
+            <>
+              <SectionHeader>
+                <SectionTitle>Browse by Studio</SectionTitle>
+              </SectionHeader>
+              <StudioScroll>
+                {studios.map((s) => (
+                  <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
+                    <StudioLogo>
+                      {s.logoPath
+                        ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
+                        : <StudioLogoText>{s.name}</StudioLogoText>
+                      }
+                    </StudioLogo>
+                    <StudioLabel>{s.name}</StudioLabel>
+                  </StudioTile>
+                ))}
+              </StudioScroll>
             </>
           )}
 

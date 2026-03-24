@@ -1,0 +1,90 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import styled from 'styled-components';
+import { theme } from '../theme';
+import { getMoviesByStudio, STUDIOS } from '../api/tmdb';
+import MovieGrid from '../components/MovieGrid';
+
+const Page = styled.div`
+  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
+  max-width: 1200px;
+  @media (min-width: 600px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+`;
+
+const BackBtn = styled.button`
+  background: none;
+  border: none;
+  color: ${theme.textMuted};
+  font-size: 13px;
+  font-family: ${theme.font};
+  cursor: pointer;
+  padding: 8px 8px 0;
+  align-self: flex-start;
+  &:hover {
+    color: ${theme.text};
+  }
+`;
+
+const SectionHeader = styled.div`
+  padding: 0 8px;
+`;
+
+const SectionTitle = styled.h2`
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ${theme.font};
+  color: ${theme.textMuted};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid ${theme.border};
+`;
+
+const Spinner = styled.div`
+  font-size: 12px;
+  font-family: ${theme.font};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 48px;
+  color: ${theme.textMuted};
+`;
+
+export default function Studio() {
+  const { companyId } = useParams();
+  const navigate = useNavigate();
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const studio = STUDIOS.find(s => String(s.id) === String(companyId));
+  const studioName = studio?.name || 'Studio';
+
+  useEffect(() => {
+    setLoading(true);
+    getMoviesByStudio(companyId)
+      .then(setMovies)
+      .finally(() => setLoading(false));
+  }, [companyId]);
+
+  return (
+    <Page>
+      <BackBtn onClick={() => navigate('/')}>← Back</BackBtn>
+      <SectionHeader>
+        <SectionTitle>{studioName}</SectionTitle>
+      </SectionHeader>
+      {loading ? (
+        <Spinner>Loading…</Spinner>
+      ) : (
+        <MovieGrid movies={movies} />
+      )}
+    </Page>
+  );
+}
