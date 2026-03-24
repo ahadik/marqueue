@@ -22,7 +22,7 @@ const Page = styled.div`
 `;
 
 const Section = styled.section`
-  padding: 0 8px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -35,7 +35,7 @@ const SectionTitle = styled.h2`
   color: ${theme.textMuted};
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin: 0;
+  margin: 0 8px;
   padding: 8px 0;
   border-bottom: 1px solid ${theme.border};
 `;
@@ -48,8 +48,8 @@ const FriendsGrid = styled.div`
 
 const FriendCardWrap = styled.div`
   background: ${theme.bgCard};
-  border-radius: ${theme.radiusCard};
-  padding: 16px;
+  border-radius: ${theme.radius};
+  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -64,6 +64,7 @@ const FriendTopRow = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-left: 4px;
 `;
 
 const Avatar = styled.img`
@@ -384,16 +385,6 @@ function FriendCard({ friend }) {
       </FriendTopRow>
       {!loading && (
         <>
-          <StatsRow>
-            <Stat>
-              <StatValue>{friendSeen.length}</StatValue>
-              <StatLabel>Seen</StatLabel>
-            </Stat>
-            <Stat>
-              <StatValue>{friendWatchlist.length}</StatValue>
-              <StatLabel>In queue</StatLabel>
-            </Stat>
-          </StatsRow>
           <OverlapTile>
             <OverlapHeader>
               <OverlapTitle>{overlapMovies.length} Queue overlap</OverlapTitle>
@@ -410,6 +401,16 @@ function FriendCard({ friend }) {
               <OverlapEmpty>No queue overlap yet — add more films!</OverlapEmpty>
             )}
           </OverlapTile>
+          <StatsRow>
+            <Stat>
+              <StatValue>{friendSeen.length}</StatValue>
+              <StatLabel>Seen</StatLabel>
+            </Stat>
+            <Stat>
+              <StatValue>{friendWatchlist.length}</StatValue>
+              <StatLabel>In queue</StatLabel>
+            </Stat>
+          </StatsRow>
         </>
       )}
     </FriendCardWrap>
