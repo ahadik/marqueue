@@ -513,7 +513,32 @@ export default function Home() {
           {popularLoading ? (
             <Spinner>Loading…</Spinner>
           ) : (
-            <MovieGrid movies={popular.slice(0, 6)} />
+            <MovieGrid movies={popular.slice(0, 3)} />
+          )}
+
+          {studios.length > 0 && (
+            <>
+              <SectionHeader>
+                <SectionTitle>Browse by Studio</SectionTitle>
+              </SectionHeader>
+              <StudioScroll>
+                {studios.map((s) => (
+                  <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
+                    <StudioLogo $bgColor={s.bgColor} $monoFilter={!s.isColored}>
+                      {s.logoPath
+                        ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
+                        : <StudioLogoText>{s.name}</StudioLogoText>
+                      }
+                    </StudioLogo>
+                    <StudioLabel>{s.name}</StudioLabel>
+                  </StudioTile>
+                ))}
+              </StudioScroll>
+            </>
+          )}
+
+          {!popularLoading && popular.length > 3 && (
+            <MovieGrid movies={popular.slice(3, 6)} />
           )}
 
           {moviesWithFriends.length > 0 && (
@@ -560,27 +585,6 @@ export default function Home() {
                   </FriendMovieTile>
                 ))}
               </FriendsScroll>
-            </>
-          )}
-
-          {studios.length > 0 && (
-            <>
-              <SectionHeader>
-                <SectionTitle>Browse by Studio</SectionTitle>
-              </SectionHeader>
-              <StudioScroll>
-                {studios.map((s) => (
-                  <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
-                    <StudioLogo $bgColor={s.bgColor} $monoFilter={!s.isColored}>
-                      {s.logoPath
-                        ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
-                        : <StudioLogoText>{s.name}</StudioLogoText>
-                      }
-                    </StudioLogo>
-                    <StudioLabel>{s.name}</StudioLabel>
-                  </StudioTile>
-                ))}
-              </StudioScroll>
             </>
           )}
 
