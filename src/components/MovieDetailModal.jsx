@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { motion, useMotionValue, useTransform, useDragControls, animate } from 'framer-motion';
+import { motion, useDragControls } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -202,8 +202,7 @@ export default function MovieDetailModal({ movie, onClose }) {
   const [actionLoading, setActionLoading] = useState(false);
 
   const dragControls = useDragControls();
-  const y = useMotionValue(0);
-  const overlayOpacity = useTransform(y, [0, 300], [1, 0]);
+  const overlayRef = useRef(null);
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -227,11 +226,17 @@ export default function MovieDetailModal({ movie, onClose }) {
     if (e.target === e.currentTarget) onClose();
   }
 
+  function handleDrag(_, info) {
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = Math.max(0, 1 - info.offset.y / 300);
+    }
+  }
+
   function handleDragEnd(_, info) {
     if (info.offset.y > 80 || info.velocity.y > 500) {
       onClose();
-    } else {
-      animate(y, 0, { type: 'spring', damping: 30, stiffness: 300 });
+    } else if (overlayRef.current) {
+      overlayRef.current.style.opacity = 1;
     }
   }
 
@@ -248,12 +253,12 @@ export default function MovieDetailModal({ movie, onClose }) {
 
   return createPortal(
     <Overlay
+      ref={overlayRef}
       onClick={handleOverlayClick}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      style={{ opacity: overlayOpacity }}
     >
       <Sheet
         drag="y"
@@ -261,8 +266,9 @@ export default function MovieDetailModal({ movie, onClose }) {
         dragListener={false}
         dragConstraints={{ top: 0 }}
         dragElastic={{ top: 0.05, bottom: 0.3 }}
+        dragSnapToOrigin
+        onDrag={handleDrag}
         onDragEnd={handleDragEnd}
-        style={{ y }}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
