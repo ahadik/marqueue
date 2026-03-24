@@ -1,21 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
+import { motion, AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
 
-const fadeIn = keyframes`
-  from { opacity: 0 }
-  to { opacity: 1 }
-`;
-
-const slideUp = keyframes`
-  from { transform: translateY(40px); opacity: 0 }
-  to { transform: translateY(0); opacity: 1 }
-`;
-
-const Overlay = styled.div`
+const Overlay = styled(motion.div)`
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
@@ -23,11 +14,10 @@ const Overlay = styled.div`
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  animation: ${fadeIn} 0.2s ease;
   padding: 0;
 `;
 
-const Sheet = styled.div`
+const Sheet = styled(motion.div)`
   background: ${theme.bgCard};
   border-radius: 24px 24px 0 0;
   width: 100%;
@@ -36,7 +26,6 @@ const Sheet = styled.div`
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  animation: ${slideUp} 0.25s ease;
   overscroll-behavior: contain;
 `;
 
@@ -237,8 +226,19 @@ export default function MovieDetailModal({ movie, onClose }) {
   const cast = details?.credits?.cast?.slice(0, 7).map((c) => c.name) || [];
 
   return createPortal(
-    <Overlay onClick={handleOverlayClick}>
-      <Sheet>
+    <Overlay
+      onClick={handleOverlayClick}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Sheet
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+      >
         <Handle />
 
         <PosterRow>

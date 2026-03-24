@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -159,9 +160,11 @@ export default function MovieCard({ movie, showActions = true }) {
 
   return (
     <>
-    {showDetail && (
-      <MovieDetailModal movie={movie} onClose={() => setShowDetail(false)} />
-    )}
+    <AnimatePresence>
+      {showDetail && (
+        <MovieDetailModal movie={movie} onClose={() => setShowDetail(false)} />
+      )}
+    </AnimatePresence>
     <Card onClick={() => setShowDetail(true)}>
       <PosterWrapper>
         {formatted.posterPath ? (
