@@ -22,7 +22,7 @@ export const theme = {
   radius: '10px',
   radiusCard: '18px',
   radiusSm: '6px',
-  headerHeight: '84px',
+  headerHeight: 'calc(84px + env(safe-area-inset-top))',
   font: 'parabolica-text, sans-serif',
   fontDisplay: 'rl-limo, sans-serif',
 };
