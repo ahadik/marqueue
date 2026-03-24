@@ -29,6 +29,10 @@ export async function getPopularMovies() {
   return data.results || [];
 }
 
+export async function getMovieDetails(movieId) {
+  return tmdbFetch(`/movie/${movieId}?language=en-US`);
+}
+
 export async function getGenres() {
   const data = await tmdbFetch('/genre/movie/list?language=en-US');
   return data.genres || [];
