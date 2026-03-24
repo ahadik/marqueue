@@ -389,6 +389,15 @@ export default function Home() {
             </>
           )}
 
+          <SectionHeader>
+            <SectionTitle>Popular Now</SectionTitle>
+          </SectionHeader>
+          {popularLoading ? (
+            <Spinner>Loading…</Spinner>
+          ) : (
+            <MovieGrid movies={popular.slice(0, 3)} />
+          )}
+
           {studios.length > 0 && (
             <>
               <SectionHeader>
@@ -410,13 +419,8 @@ export default function Home() {
             </>
           )}
 
-          <SectionHeader>
-            <SectionTitle>Popular Now</SectionTitle>
-          </SectionHeader>
-          {popularLoading ? (
-            <Spinner>Loading…</Spinner>
-          ) : (
-            <MovieGrid movies={popular} />
+          {!popularLoading && popular.length > 3 && (
+            <MovieGrid movies={popular.slice(3)} />
           )}
         </>
       )}
