@@ -23,7 +23,7 @@ const SearchInput = styled.input`
   border: 1px solid ${theme.border};
   border-radius: ${theme.radius};
   color: ${theme.text};
-  font-size: 13px;
+  font-size: 16px;
   font-family: ${theme.font};
   outline: none;
   box-sizing: border-box;
