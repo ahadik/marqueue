@@ -20,7 +20,7 @@ const Page = styled.div`
 `;
 
 const SearchWrapper = styled.div`
-  padding: 16px 8px;
+  padding: 16px 8px 8px;
 `;
 
 const SearchBar = styled.div`
@@ -29,7 +29,7 @@ const SearchBar = styled.div`
   align-items: center;
   gap: 10px;
   padding: 16px;
-  background: rgba(255,242,212,0.1);
+  background: rgba(255,242,212,0.07);
   border-radius: ${theme.radius};
 `;
 
