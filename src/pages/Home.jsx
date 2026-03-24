@@ -20,7 +20,7 @@ const Page = styled.div`
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 `;
 
 const SearchWrapper = styled.div`
@@ -80,6 +80,7 @@ const ClearBtn = styled.button`
 
 const SectionHeader = styled.div`
   padding: 0 8px;
+  margin-top: 8px;
 `;
 
 const SectionTitle = styled.h2`
@@ -90,7 +91,7 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
-  padding-bottom: 4px;
+  padding-bottom: 0;
 `;
 
 const Spinner = styled.div`
@@ -127,10 +128,7 @@ const GenreTile = styled.button`
   border: none;
   padding: 0;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
+  position: relative;
 `;
 
 const GenrePoster = styled.div`
@@ -139,24 +137,35 @@ const GenrePoster = styled.div`
   border-radius: ${theme.radius};
   overflow: hidden;
   background: ${theme.bgCard};
+  position: relative;
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: ${theme.radius};
+    background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.2) 45%, transparent 70%);
+    pointer-events: none;
+  }
 `;
 
 const GenreLabel = styled.span`
-  font-size: 11px;
-  font-family: ${theme.font};
-  color: ${theme.textMuted};
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 8px 8px;
+  font-size: 13px;
+  font-family: ${theme.fontDisplay};
+  color: ${theme.text};
   text-align: center;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100px;
+  z-index: 1;
 `;
 
 const StudioScroll = styled.div`
