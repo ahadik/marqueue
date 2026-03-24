@@ -251,7 +251,8 @@ export default function MovieDetailModal({ movie, onClose }) {
   }
 
   function handleDragEnd(_, info) {
-    if (info.offset.y > 80 || info.velocity.y > 500) {
+    const dismissThreshold = (sheetRef.current?.offsetHeight ?? 300) * 0.5;
+    if (info.offset.y > dismissThreshold || info.velocity.y > 500) {
       onClose();
     } else {
       animate(dragY, 0, { type: 'spring', damping: 40, stiffness: 400 });
