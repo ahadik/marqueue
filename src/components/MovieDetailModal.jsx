@@ -268,8 +268,7 @@ export default function MovieDetailModal({ movie, onClose }) {
               <Skeleton $w="70%" $h="13px" />
             ) : director ? (
               <MetaRow>
-                <span style={{ color: theme.textFaded, fontSize: 12 }}>dir.</span>
-                <span style={{ fontSize: 13 }}>{director}</span>
+                <span style={{ fontSize: 13 }}>Directed by {director}</span>
               </MetaRow>
             ) : null}
           </PosterMeta>
