@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { motion, useDragControls, useMotionValue, useTransform, animate } from 'framer-motion';
@@ -224,6 +224,7 @@ export default function MovieDetailModal({ movie, onClose }) {
   const [actionLoading, setActionLoading] = useState(false);
 
   const dragControls = useDragControls();
+  const sheetRef = useRef(null);
   const dragY = useMotionValue(0);
   const backdropOpacity = useTransform(dragY, [0, 300], [1, 0]);
 
@@ -278,6 +279,7 @@ export default function MovieDetailModal({ movie, onClose }) {
     >
       <Backdrop onClick={onClose} style={{ opacity: backdropOpacity }} />
       <Sheet
+        ref={sheetRef}
         drag="y"
         dragControls={dragControls}
         dragListener={false}
@@ -287,6 +289,12 @@ export default function MovieDetailModal({ movie, onClose }) {
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => {
+          const isInteractive = e.target.closest('button, a, input, textarea, [role="button"]');
+          if (!isInteractive && sheetRef.current?.scrollTop === 0) {
+            dragControls.start(e);
+          }
+        }}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
