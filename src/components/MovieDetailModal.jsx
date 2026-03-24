@@ -277,13 +277,14 @@ export default function MovieDetailModal({ movie, onClose }) {
   const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
 
   return createPortal(
-    <Overlay
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      <Backdrop onClick={onClose} />
+    <Overlay>
+      <Backdrop
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        onClick={onClose}
+      />
       <Sheet
         ref={sheetRef}
         drag="y"
