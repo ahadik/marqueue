@@ -32,6 +32,8 @@ const Sheet = styled(motion.div)`
   display: flex;
   flex-direction: column;
   overscroll-behavior: contain;
+  position: relative;
+  z-index: 1;
 `;
 
 const HandleZone = styled.div`
