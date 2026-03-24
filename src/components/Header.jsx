@@ -9,6 +9,7 @@ const Nav = styled.header`
   top: 0;
   left: 0;
   right: 0;
+  padding-top: env(safe-area-inset-top);
   background: ${theme.bg};
   z-index: 100;
 `;

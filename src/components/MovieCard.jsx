@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
+import MovieDetailModal from './MovieDetailModal';
 
 const POSTER_H = 249;
 
@@ -16,6 +18,11 @@ const Card = styled.div`
   gap: 8px;
   align-items: flex-start;
   max-height: ${POSTER_H + 16}px;
+  cursor: pointer;
+  transition: background 0.15s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
 `;
 
 const PosterWrapper = styled.div`
@@ -106,6 +113,21 @@ const Rating = styled.span`
   color: ${theme.ratingOrange};
 `;
 
+const GenreTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+`;
+
+const GenreTag = styled.span`
+  font-family: ${theme.font};
+  font-size: 11px;
+  color: ${theme.textMuted};
+  background: rgba(255, 242, 212, 0.07);
+  border-radius: ${theme.radiusSm};
+  padding: 2px 7px;
+`;
+
 const ActionBtn = styled.button`
   flex: 1;
   padding: 10px 8px;
@@ -135,6 +157,7 @@ export default function MovieCard({ movie, showActions = true }) {
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
     useMovieLists();
   const [loading, setLoading] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -151,7 +174,13 @@ export default function MovieCard({ movie, showActions = true }) {
   }
 
   return (
-    <Card>
+    <>
+    <AnimatePresence>
+      {showDetail && (
+        <MovieDetailModal movie={movie} onClose={() => setShowDetail(false)} />
+      )}
+    </AnimatePresence>
+    <Card onClick={() => setShowDetail(true)}>
       <PosterWrapper>
         {formatted.posterPath ? (
           <Poster
@@ -171,13 +200,20 @@ export default function MovieCard({ movie, showActions = true }) {
             {year && <MetaYear>{year}</MetaYear>}
             {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
             {formatted.voteAverage > 0 && (
-              <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
+              <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
+          {formatted.genres.length > 0 && (
+            <GenreTags>
+              {formatted.genres.slice(0, 2).map((g) => (
+                <GenreTag key={g}>{g}</GenreTag>
+              ))}
+            </GenreTags>
+          )}
         </BottomContent>
 
         {showActions && (
-          <ActionsRow>
+          <ActionsRow onClick={(e) => e.stopPropagation()}>
             {inSeen ? (
               <ActionBtn
                 $color={theme.seen}
@@ -220,5 +256,6 @@ export default function MovieCard({ movie, showActions = true }) {
         )}
       </InfoSide>
     </Card>
+    </>
   );
 }

@@ -1,0 +1,402 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import styled from 'styled-components';
+import { motion, useDragControls } from 'framer-motion';
+import { theme } from '../theme';
+import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
+import { useMovieLists } from '../contexts/MovieListContext';
+
+const Overlay = styled(motion.div)`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+`;
+
+const Sheet = styled(motion.div)`
+  background: ${theme.bgCard};
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+`;
+
+const HandleZone = styled.div`
+  padding: 16px 0 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+  &:active { cursor: grabbing; }
+`;
+
+const HandlePill = styled.div`
+  width: 36px;
+  height: 4px;
+  background: rgba(255, 242, 212, 0.2);
+  border-radius: 2px;
+`;
+
+const PosterRow = styled.div`
+  display: flex;
+  gap: 16px;
+  padding: 20px 20px 0;
+  align-items: flex-start;
+`;
+
+const Poster = styled.img`
+  width: 110px;
+  height: 165px;
+  object-fit: cover;
+  border-radius: ${theme.radius};
+  flex-shrink: 0;
+`;
+
+const NoPoster = styled.div`
+  width: 110px;
+  height: 165px;
+  background: ${theme.bgInput};
+  border-radius: ${theme.radius};
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ${theme.textMuted};
+  font-size: 10px;
+  text-align: center;
+  padding: 12px;
+`;
+
+const PosterMeta = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  min-width: 0;
+`;
+
+const Title = styled.h2`
+  font-family: ${theme.fontDisplay};
+  font-size: 26px;
+  font-weight: 400;
+  color: ${theme.text};
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+`;
+
+const MetaRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: ${theme.font};
+  font-size: 13px;
+  color: ${theme.textMuted};
+`;
+
+const MetaDot = styled.span`
+  opacity: 0.4;
+`;
+
+const Rating = styled.span`
+  color: ${theme.ratingOrange};
+  font-weight: 500;
+`;
+
+const Body = styled.div`
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+`;
+
+const Section = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const SectionLabel = styled.div`
+  font-family: ${theme.font};
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: ${theme.textFaded};
+`;
+
+const SectionValue = styled.div`
+  font-family: ${theme.font};
+  font-size: 14px;
+  color: ${theme.text};
+  line-height: 1.5;
+`;
+
+const Overview = styled.div`
+  font-family: ${theme.font};
+  font-size: 14px;
+  color: ${theme.textMuted};
+  line-height: 1.6;
+`;
+
+const CastList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+const CastChip = styled.div`
+  background: ${theme.bgInput};
+  border-radius: ${theme.radiusSm};
+  padding: 4px 10px;
+  font-family: ${theme.font};
+  font-size: 12px;
+  color: ${theme.textMuted};
+`;
+
+const GenreList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+`;
+
+const GenreChip = styled.div`
+  background: rgba(255, 242, 212, 0.07);
+  border-radius: ${theme.radiusSm};
+  padding: 3px 9px;
+  font-family: ${theme.font};
+  font-size: 12px;
+  color: ${theme.textMuted};
+`;
+
+const ActionsRow = styled.div`
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 32px;
+`;
+
+const ActionBtn = styled.button`
+  flex: 1;
+  padding: 14px 8px;
+  border-radius: ${theme.radius};
+  border: none;
+  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
+  color: ${(p) => p.$color || theme.text};
+  font-size: 14px;
+  font-family: ${theme.font};
+  cursor: pointer;
+  transition: opacity 0.1s;
+  &:hover { opacity: 0.7; }
+  &:disabled { opacity: 0.35; cursor: default; }
+`;
+
+const Skeleton = styled.div`
+  background: linear-gradient(90deg, ${theme.bgInput} 25%, rgba(255,242,212,0.05) 50%, ${theme.bgInput} 75%);
+  background-size: 200% 100%;
+  border-radius: ${theme.radiusSm};
+  height: ${(p) => p.$h || '14px'};
+  width: ${(p) => p.$w || '100%'};
+`;
+
+export default function MovieDetailModal({ movie, onClose }) {
+  const [details, setDetails] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
+    useMovieLists();
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const dragControls = useDragControls();
+  const overlayRef = useRef(null);
+
+  const formatted = formatMovie(movie);
+  const inSeen = isInSeen(formatted.movieId);
+  const inWatchlist = isInWatchlist(formatted.movieId);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMovieDetails(formatted.movieId)
+      .then((d) => { if (!cancelled) { setDetails(d); setLoading(false); } })
+      .catch(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [formatted.movieId]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  function handleOverlayClick(e) {
+    if (e.target === e.currentTarget) onClose();
+  }
+
+  function handleDrag(_, info) {
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = Math.max(0, 1 - info.offset.y / 300);
+    }
+  }
+
+  function handleDragEnd(_, info) {
+    if (info.offset.y > 80 || info.velocity.y > 500) {
+      onClose();
+    } else if (overlayRef.current) {
+      overlayRef.current.style.opacity = 1;
+    }
+  }
+
+  async function handle(fn) {
+    setActionLoading(true);
+    try { await fn(); } finally { setActionLoading(false); }
+  }
+
+  const year = formatted.releaseDate?.slice(0, 4);
+  const runtime = details?.runtime;
+  const runtimeStr = runtime ? `${Math.floor(runtime / 60)}h ${runtime % 60}m` : null;
+  const director = details?.credits?.crew?.find((c) => c.job === 'Director')?.name;
+  const cast = details?.credits?.cast?.slice(0, 7).map((c) => c.name) || [];
+  const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
+
+  return createPortal(
+    <Overlay
+      ref={overlayRef}
+      onClick={handleOverlayClick}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Sheet
+        drag="y"
+        dragControls={dragControls}
+        dragListener={false}
+        dragConstraints={{ top: 0 }}
+        dragElastic={{ top: 0.05, bottom: 0.3 }}
+        dragSnapToOrigin
+        onDrag={handleDrag}
+        onDragEnd={handleDragEnd}
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+      >
+        <HandleZone onPointerDown={(e) => dragControls.start(e)}>
+          <HandlePill />
+        </HandleZone>
+
+        <PosterRow>
+          {formatted.posterPath ? (
+            <Poster src={`${IMG_BASE}${formatted.posterPath}`} alt={formatted.title} />
+          ) : (
+            <NoPoster>{formatted.title}</NoPoster>
+          )}
+          <PosterMeta>
+            <Title>{formatted.title}</Title>
+            <MetaRow>
+              {year && <span>{year}</span>}
+              {runtimeStr && !loading && (
+                <>
+                  <MetaDot>·</MetaDot>
+                  <span>{runtimeStr}</span>
+                </>
+              )}
+              {formatted.voteAverage > 0 && (
+                <>
+                  <MetaDot>·</MetaDot>
+                  <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
+                </>
+              )}
+            </MetaRow>
+            {loading ? (
+              <Skeleton $w="70%" $h="13px" />
+            ) : director ? (
+              <MetaRow>
+                <span style={{ fontSize: 13 }}>Directed by {director}</span>
+              </MetaRow>
+            ) : null}
+            {!loading && genres.length > 0 && (
+              <GenreList>
+                {genres.map((g) => (
+                  <GenreChip key={g}>{g}</GenreChip>
+                ))}
+              </GenreList>
+            )}
+          </PosterMeta>
+        </PosterRow>
+
+        <Body>
+          {loading ? (
+            <>
+              <Skeleton $h="13px" />
+              <Skeleton $h="13px" $w="85%" />
+              <Skeleton $h="13px" $w="60%" />
+            </>
+          ) : formatted.overview ? (
+            <Overview>{formatted.overview}</Overview>
+          ) : null}
+
+          {!loading && cast.length > 0 && (
+            <Section>
+              <SectionLabel>Top Billed Cast</SectionLabel>
+              <CastList>
+                {cast.map((name) => (
+                  <CastChip key={name}>{name}</CastChip>
+                ))}
+              </CastList>
+            </Section>
+          )}
+        </Body>
+
+        <ActionsRow>
+          {inSeen ? (
+            <ActionBtn
+              $color={theme.seen}
+              $bg={theme.seenBg}
+              disabled={actionLoading}
+              onClick={() => handle(() => removeFromSeen(formatted.movieId))}
+            >
+              ✓ Seen
+            </ActionBtn>
+          ) : (
+            <ActionBtn
+              disabled={actionLoading}
+              onClick={() => handle(() => addToSeen(formatted))}
+            >
+              Seen
+            </ActionBtn>
+          )}
+          {inWatchlist ? (
+            <ActionBtn
+              $color={theme.watchlist}
+              $bg={theme.watchlistBg}
+              disabled={actionLoading}
+              onClick={() => handle(() => removeFromWatchlist(formatted.movieId))}
+            >
+              ✓ Queue
+            </ActionBtn>
+          ) : (
+            <ActionBtn
+              $color={theme.accent}
+              $bg="rgba(254,178,0,0.1)"
+              disabled={actionLoading || inSeen}
+              onClick={() => handle(() => addToWatchlist(formatted))}
+            >
+              + Queue
+            </ActionBtn>
+          )}
+        </ActionsRow>
+      </Sheet>
+    </Overlay>,
+    document.body
+  );
+}
