@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { motion, useDragControls, useMotionValue, useTransform, animate } from 'framer-motion';
+import { motion, useDragControls } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -225,8 +225,6 @@ export default function MovieDetailModal({ movie, onClose }) {
 
   const dragControls = useDragControls();
   const sheetRef = useRef(null);
-  const dragY = useMotionValue(0);
-  const backdropOpacity = useTransform(dragY, [0, 300], [1, 0]);
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -240,22 +238,16 @@ export default function MovieDetailModal({ movie, onClose }) {
     return () => { cancelled = true; };
   }, [formatted.movieId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  function handleDrag(_, info) {
-    dragY.set(Math.max(0, info.offset.y));
-  }
-
   function handleDragEnd(_, info) {
     const dismissThreshold = (sheetRef.current?.offsetHeight ?? 300) * 0.5;
     if (info.offset.y > dismissThreshold || info.velocity.y > 500) {
       onClose();
-    } else {
-      animate(dragY, 0, { type: 'spring', damping: 40, stiffness: 400 });
     }
   }
 
@@ -278,7 +270,7 @@ export default function MovieDetailModal({ movie, onClose }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <Backdrop onClick={onClose} style={{ opacity: backdropOpacity }} />
+      <Backdrop onClick={onClose} />
       <Sheet
         ref={sheetRef}
         drag="y"
@@ -287,7 +279,6 @@ export default function MovieDetailModal({ movie, onClose }) {
         dragConstraints={{ top: 0 }}
         dragElastic={{ top: 0, bottom: 0.05 }}
         dragSnapToOrigin
-        onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
