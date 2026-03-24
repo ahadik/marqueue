@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useMotionValue, useTransform, useDragControls, animate } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -29,13 +29,22 @@ const Sheet = styled(motion.div)`
   overscroll-behavior: contain;
 `;
 
-const Handle = styled.div`
+const HandleZone = styled.div`
+  padding: 16px 0 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+  &:active { cursor: grabbing; }
+`;
+
+const HandlePill = styled.div`
   width: 36px;
   height: 4px;
   background: rgba(255, 242, 212, 0.2);
   border-radius: 2px;
-  margin: 12px auto 0;
-  flex-shrink: 0;
 `;
 
 const PosterRow = styled.div`
@@ -192,6 +201,10 @@ export default function MovieDetailModal({ movie, onClose }) {
     useMovieLists();
   const [actionLoading, setActionLoading] = useState(false);
 
+  const dragControls = useDragControls();
+  const y = useMotionValue(0);
+  const overlayOpacity = useTransform(y, [0, 300], [1, 0]);
+
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
   const inWatchlist = isInWatchlist(formatted.movieId);
@@ -214,6 +227,14 @@ export default function MovieDetailModal({ movie, onClose }) {
     if (e.target === e.currentTarget) onClose();
   }
 
+  function handleDragEnd(_, info) {
+    if (info.offset.y > 80 || info.velocity.y > 500) {
+      onClose();
+    } else {
+      animate(y, 0, { type: 'spring', damping: 30, stiffness: 300 });
+    }
+  }
+
   async function handle(fn) {
     setActionLoading(true);
     try { await fn(); } finally { setActionLoading(false); }
@@ -232,14 +253,24 @@ export default function MovieDetailModal({ movie, onClose }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
+      style={{ opacity: overlayOpacity }}
     >
       <Sheet
+        drag="y"
+        dragControls={dragControls}
+        dragListener={false}
+        dragConstraints={{ top: 0 }}
+        dragElastic={{ top: 0.05, bottom: 0.3 }}
+        onDragEnd={handleDragEnd}
+        style={{ y }}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
       >
-        <Handle />
+        <HandleZone onPointerDown={(e) => dragControls.start(e)}>
+          <HandlePill />
+        </HandleZone>
 
         <PosterRow>
           {formatted.posterPath ? (
