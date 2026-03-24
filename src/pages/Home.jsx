@@ -229,12 +229,12 @@ const STUDIO_COLORS = {
   33:     '#0a2b6e', // Universal — dark navy
   34:     '#1a3a5a', // Columbia — slate blue
   174:    '#0f2d6e', // Warner Bros. — dark blue
-  420:    '#7a0f1a', // Marvel Studios — dark red
+  420:    '#4a0e14', // Marvel Studios — dark maroon
   1632:   '#4a1060', // Lionsgate — dark purple
   2739:   '#004d56', // IFC Films — dark teal
   3287:   '#0f0f3a', // Blumhouse — near-black navy
   10146:  '#1e3d10', // Focus Features — dark forest green
-  10342:  '#0e3d1c', // Studio Ghibli — deep green
+  10342:  '#2a3d58', // Studio Ghibli — dusty blue
   41077:  '#2e2420', // A24 — warm dark brown
   108222: '#5a0f2e', // Annapurna — dark burgundy
 };
@@ -297,7 +297,7 @@ export default function Home() {
       setStudios(list.map((s, i) => ({
         ...s,
         isColored: colorResults[i],
-        bgColor: colorResults[i] ? COLORED_LOGO_BG : (STUDIO_COLORS[s.id] || '#1c2a3a'),
+        bgColor: STUDIO_COLORS[s.id] || (colorResults[i] ? COLORED_LOGO_BG : '#1c2a3a'),
       })));
     });
   }, []);
