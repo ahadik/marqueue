@@ -192,7 +192,7 @@ const StudioLogo = styled.div`
     max-height: 60%;
     object-fit: contain;
     display: block;
-    filter: brightness(0) invert(1);
+    filter: ${props => props.$monoFilter ? 'brightness(0) invert(1)' : 'none'};
   }
 `;
 
@@ -239,6 +239,39 @@ const STUDIO_COLORS = {
   108222: '#5a0f2e', // Annapurna — dark burgundy
 };
 
+// Dark neutral bg for full-color logos so they render naturally
+const COLORED_LOGO_BG = '#1a1a1a';
+
+function analyzeLogoColor(imageUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 40;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        canvas.getContext('2d').drawImage(img, 0, 0, size, size);
+        const data = canvas.getContext('2d').getImageData(0, 0, size, size).data;
+        let coloredCount = 0, total = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 20) continue;
+          const max = Math.max(data[i], data[i + 1], data[i + 2]);
+          const min = Math.min(data[i], data[i + 1], data[i + 2]);
+          if (max - min > 30) coloredCount++;
+          total++;
+        }
+        resolve(total > 0 && (coloredCount / total) > 0.1);
+      } catch {
+        resolve(false);
+      }
+    };
+    img.onerror = () => resolve(false);
+    img.src = imageUrl;
+  });
+}
+
 let debounceTimer;
 
 export default function Home() {
@@ -256,8 +289,16 @@ export default function Home() {
       .then(setPopular)
       .finally(() => setPopularLoading(false));
     getGenresWithPosters().then(setGenres);
-    getStudiosWithLogos().then(list => {
-      setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a' })));
+    getStudiosWithLogos().then(async (list) => {
+      setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a', isColored: false })));
+      const colorResults = await Promise.all(
+        list.map(s => s.logoPath ? analyzeLogoColor(`${LOGO_BASE}${s.logoPath}`) : Promise.resolve(false))
+      );
+      setStudios(list.map((s, i) => ({
+        ...s,
+        isColored: colorResults[i],
+        bgColor: colorResults[i] ? COLORED_LOGO_BG : (STUDIO_COLORS[s.id] || '#1c2a3a'),
+      })));
     });
   }, []);
 
@@ -357,7 +398,7 @@ export default function Home() {
               <StudioScroll>
                 {studios.map((s) => (
                   <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
-                    <StudioLogo $bgColor={s.bgColor}>
+                    <StudioLogo $bgColor={s.bgColor} $monoFilter={!s.isColored}>
                       {s.logoPath
                         ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
                         : <StudioLogoText>{s.name}</StudioLogoText>
