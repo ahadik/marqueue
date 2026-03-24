@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { motion, useDragControls } from 'framer-motion';
+import { motion, useDragControls, useMotionValue, useTransform, animate } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -9,12 +9,17 @@ import { useMovieLists } from '../contexts/MovieListContext';
 const Overlay = styled(motion.div)`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
   z-index: 1000;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 0;
+`;
+
+const Backdrop = styled(motion.div)`
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
 `;
 
 const Sheet = styled(motion.div)`
@@ -217,7 +222,8 @@ export default function MovieDetailModal({ movie, onClose }) {
   const [actionLoading, setActionLoading] = useState(false);
 
   const dragControls = useDragControls();
-  const overlayRef = useRef(null);
+  const dragY = useMotionValue(0);
+  const backdropOpacity = useTransform(dragY, [0, 300], [1, 0]);
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -237,21 +243,15 @@ export default function MovieDetailModal({ movie, onClose }) {
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  function handleOverlayClick(e) {
-    if (e.target === e.currentTarget) onClose();
-  }
-
   function handleDrag(_, info) {
-    if (overlayRef.current) {
-      overlayRef.current.style.opacity = Math.max(0, 1 - info.offset.y / 300);
-    }
+    dragY.set(Math.max(0, info.offset.y));
   }
 
   function handleDragEnd(_, info) {
     if (info.offset.y > 80 || info.velocity.y > 500) {
       onClose();
-    } else if (overlayRef.current) {
-      overlayRef.current.style.opacity = 1;
+    } else {
+      animate(dragY, 0, { type: 'spring', damping: 40, stiffness: 400 });
     }
   }
 
@@ -269,26 +269,26 @@ export default function MovieDetailModal({ movie, onClose }) {
 
   return createPortal(
     <Overlay
-      ref={overlayRef}
-      onClick={handleOverlayClick}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
     >
+      <Backdrop onClick={onClose} style={{ opacity: backdropOpacity }} />
       <Sheet
         drag="y"
         dragControls={dragControls}
         dragListener={false}
         dragConstraints={{ top: 0 }}
-        dragElastic={{ top: 0.05, bottom: 0.3 }}
+        dragElastic={{ top: 0, bottom: 0.05 }}
         dragSnapToOrigin
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
+        onClick={(e) => e.stopPropagation()}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+        transition={{ type: 'spring', damping: 40, stiffness: 400 }}
       >
         <HandleZone onPointerDown={(e) => dragControls.start(e)}>
           <HandlePill />
