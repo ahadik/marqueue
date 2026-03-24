@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { motion, useDragControls } from 'framer-motion';
+import { motion, animate, useDragControls, useMotionValue, useTransform } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
@@ -225,6 +225,8 @@ export default function MovieDetailModal({ movie, onClose }) {
 
   const dragControls = useDragControls();
   const sheetRef = useRef(null);
+  const dragY = useMotionValue(0);
+  const scrimOpacity = useTransform(dragY, [0, 400], [1, 0], { clamp: true });
 
   const formatted = formatMovie(movie);
   const inSeen = isInSeen(formatted.movieId);
@@ -261,6 +263,8 @@ export default function MovieDetailModal({ movie, onClose }) {
     const dismissThreshold = (sheetRef.current?.offsetHeight ?? 300) * 0.5;
     if (info.offset.y > dismissThreshold || info.velocity.y > 500) {
       onClose();
+    } else {
+      animate(dragY, 0, { type: 'spring', damping: 40, stiffness: 400 });
     }
   }
 
@@ -277,13 +281,16 @@ export default function MovieDetailModal({ movie, onClose }) {
   const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
 
   return createPortal(
-    <Overlay
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      <Backdrop onClick={onClose} />
+    <Overlay>
+      <motion.div
+        style={{ position: 'absolute', inset: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+      >
+        <Backdrop style={{ opacity: scrimOpacity }} onClick={onClose} />
+      </motion.div>
       <Sheet
         ref={sheetRef}
         drag="y"
@@ -292,6 +299,7 @@ export default function MovieDetailModal({ movie, onClose }) {
         dragConstraints={{ top: 0 }}
         dragElastic={{ top: 0, bottom: 0.05 }}
         dragSnapToOrigin
+        onDrag={(_, info) => dragY.set(Math.max(0, info.offset.y))}
         onDragEnd={handleDragEnd}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
