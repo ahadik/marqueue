@@ -90,8 +90,7 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
-  padding: 8px 0;
-  border-bottom: 1px solid ${theme.border};
+  padding-bottom: 8px;
 `;
 
 const Spinner = styled.div`
@@ -210,17 +209,6 @@ const StudioLogoText = styled.span`
   line-height: 1.2;
 `;
 
-const StudioLabel = styled.span`
-  font-size: 11px;
-  font-family: ${theme.font};
-  color: ${theme.textMuted};
-  text-align: center;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 120px;
-`;
 
 const FriendsScroll = styled.div`
   display: flex;
@@ -301,17 +289,6 @@ const FriendAvatarFallback = styled.div`
   }
 `;
 
-const FriendMovieLabel = styled.span`
-  font-size: 11px;
-  font-family: ${theme.font};
-  color: ${theme.textMuted};
-  text-align: center;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100px;
-`;
 
 const STUDIO_COLORS = {
   2:      '#0a3278', // Disney — royal blue
@@ -530,7 +507,6 @@ export default function Home() {
                         : <StudioLogoText>{s.name}</StudioLogoText>
                       }
                     </StudioLogo>
-                    <StudioLabel>{s.name}</StudioLabel>
                   </StudioTile>
                 ))}
               </StudioScroll>
@@ -581,7 +557,6 @@ export default function Home() {
                         )}
                       </FriendAvatarStack>
                     </FriendMoviePoster>
-                    <FriendMovieLabel>{movie.title}</FriendMovieLabel>
                   </FriendMovieTile>
                 ))}
               </FriendsScroll>
