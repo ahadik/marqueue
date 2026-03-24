@@ -113,6 +113,21 @@ const Rating = styled.span`
   color: ${theme.ratingOrange};
 `;
 
+const GenreTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+`;
+
+const GenreTag = styled.span`
+  font-family: ${theme.font};
+  font-size: 11px;
+  color: ${theme.textMuted};
+  background: rgba(255, 242, 212, 0.07);
+  border-radius: ${theme.radiusSm};
+  padding: 2px 7px;
+`;
+
 const ActionBtn = styled.button`
   flex: 1;
   padding: 10px 8px;
@@ -188,6 +203,13 @@ export default function MovieCard({ movie, showActions = true }) {
               <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
+          {formatted.genres.length > 0 && (
+            <GenreTags>
+              {formatted.genres.slice(0, 2).map((g) => (
+                <GenreTag key={g}>{g}</GenreTag>
+              ))}
+            </GenreTags>
+          )}
         </BottomContent>
 
         {showActions && (

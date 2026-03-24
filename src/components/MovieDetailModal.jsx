@@ -165,6 +165,21 @@ const CastChip = styled.div`
   color: ${theme.textMuted};
 `;
 
+const GenreList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+`;
+
+const GenreChip = styled.div`
+  background: rgba(255, 242, 212, 0.07);
+  border-radius: ${theme.radiusSm};
+  padding: 3px 9px;
+  font-family: ${theme.font};
+  font-size: 12px;
+  color: ${theme.textMuted};
+`;
+
 const ActionsRow = styled.div`
   display: flex;
   gap: 8px;
@@ -250,6 +265,7 @@ export default function MovieDetailModal({ movie, onClose }) {
   const runtimeStr = runtime ? `${Math.floor(runtime / 60)}h ${runtime % 60}m` : null;
   const director = details?.credits?.crew?.find((c) => c.job === 'Director')?.name;
   const cast = details?.credits?.cast?.slice(0, 7).map((c) => c.name) || [];
+  const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
 
   return createPortal(
     <Overlay
@@ -308,6 +324,13 @@ export default function MovieDetailModal({ movie, onClose }) {
                 <span style={{ fontSize: 13 }}>Directed by {director}</span>
               </MetaRow>
             ) : null}
+            {!loading && genres.length > 0 && (
+              <GenreList>
+                {genres.map((g) => (
+                  <GenreChip key={g}>{g}</GenreChip>
+                ))}
+              </GenreList>
+            )}
           </PosterMeta>
         </PosterRow>
 
