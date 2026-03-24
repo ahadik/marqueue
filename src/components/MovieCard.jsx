@@ -182,7 +182,7 @@ export default function MovieCard({ movie, showActions = true }) {
             {year && <MetaYear>{year}</MetaYear>}
             {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
             {formatted.voteAverage > 0 && (
-              <Rating>{formatted.voteAverage.toFixed(1)}</Rating>
+              <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
         </BottomContent>
