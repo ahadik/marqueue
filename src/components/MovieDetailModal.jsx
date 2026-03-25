@@ -228,6 +228,7 @@ const FriendSignalsSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-bottom: 16px;
 `;
 
 const SignalRow = styled.div`

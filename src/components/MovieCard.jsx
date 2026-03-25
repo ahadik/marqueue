@@ -80,6 +80,7 @@ const BottomContent = styled.div`
   gap: 12px;
   padding: 8px 8px;
   overflow: hidden;
+  flex: 1;
 `;
 
 const Title = styled.div`
@@ -93,7 +94,7 @@ const Title = styled.div`
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: ${(p) => p.$clamp || 4};
 `;
 
 const Meta = styled.div`
@@ -118,13 +119,16 @@ const Rating = styled.span`
 const FriendSignals = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  margin-top: auto;
+  padding-bottom: 8px;
 `;
 
 const SignalRow = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 `;
 
 const SignalLabel = styled.span`
@@ -132,6 +136,7 @@ const SignalLabel = styled.span`
   font-size: 11px;
   color: ${theme.textMuted};
   line-height: 1.3;
+  opacity: 0.7;
 `;
 
 const AvatarRow = styled.div`
@@ -141,8 +146,8 @@ const AvatarRow = styled.div`
 `;
 
 const SignalAvatar = styled.img`
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 1.5px solid ${theme.bgCard};
   object-fit: cover;
@@ -154,8 +159,8 @@ const SignalAvatar = styled.img`
 `;
 
 const SignalAvatarFallback = styled.div`
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 1.5px solid ${theme.bgCard};
   background: ${theme.bgInput};
@@ -173,8 +178,8 @@ const SignalAvatarFallback = styled.div`
 `;
 
 const OverflowBubble = styled.div`
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 1.5px solid ${theme.bgCard};
   background: ${theme.bgInput};
@@ -270,6 +275,9 @@ export default function MovieCard({ movie, showActions = true }) {
   const signals = signalMap.get(String(formatted.movieId));
   const wantToWatch = signals?.wantToWatch || [];
   const haveSeen = signals?.haveSeen || [];
+  const hasSignals = wantToWatch.length > 0 || haveSeen.length > 0;
+  const signalCount = (wantToWatch.length > 0 ? 1 : 0) + (haveSeen.length > 0 ? 1 : 0);
+  const titleClamp = signalCount >= 2 ? 3 : 4;
 
   async function handle(fn) {
     setLoading(true);
@@ -302,7 +310,7 @@ export default function MovieCard({ movie, showActions = true }) {
 
       <InfoSide>
         <BottomContent>
-          <Title>{formatted.title}</Title>
+          <Title $clamp={titleClamp}>{formatted.title}</Title>
           <Meta>
             {year && <MetaYear>{year}</MetaYear>}
             {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
@@ -310,18 +318,18 @@ export default function MovieCard({ movie, showActions = true }) {
               <Rating><i className="fa-solid fa-star" style={{ fontSize: 11 }} /> {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
-          {(wantToWatch.length > 0 || haveSeen.length > 0) && (
+          {hasSignals && (
             <FriendSignals>
               {wantToWatch.length > 0 && (
                 <SignalRow>
-                  <SignalLabel>{formatFriendNames(wantToWatch, wantToWatch.length === 1 ? 'wants to watch' : 'want to watch')}</SignalLabel>
                   <FriendAvatars friends={wantToWatch} />
+                  <SignalLabel>{formatFriendNames(wantToWatch, wantToWatch.length === 1 ? 'wants to watch' : 'want to watch')}</SignalLabel>
                 </SignalRow>
               )}
               {haveSeen.length > 0 && (
                 <SignalRow>
-                  <SignalLabel>{formatFriendNames(haveSeen, haveSeen.length === 1 ? 'has seen' : 'have seen')}</SignalLabel>
                   <FriendAvatars friends={haveSeen} />
+                  <SignalLabel>{formatFriendNames(haveSeen, haveSeen.length === 1 ? 'has seen' : 'have seen')}</SignalLabel>
                 </SignalRow>
               )}
             </FriendSignals>
