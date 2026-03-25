@@ -713,6 +713,15 @@ export default function Home() {
             </div>
           )}
 
+          <SectionHeader>
+            <SectionTitle>Popular Now</SectionTitle>
+          </SectionHeader>
+          {popularLoading ? (
+            <SkeletonMovieCards count={3} />
+          ) : (
+            <MovieGrid movies={popular.slice(0, 3)} />
+          )}
+
           <>
             <SectionHeader>
               <SectionTitle>Explore by Genre</SectionTitle>
@@ -740,13 +749,8 @@ export default function Home() {
             </ScrollFadeWrap>
           </>
 
-          <SectionHeader>
-            <SectionTitle>Popular Now</SectionTitle>
-          </SectionHeader>
-          {popularLoading ? (
-            <SkeletonMovieCards count={3} />
-          ) : (
-            <MovieGrid movies={popular.slice(0, 3)} />
+          {!popularLoading && popular.length > 3 && (
+            <MovieGrid movies={popular.slice(3, 6)} />
           )}
 
           <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -771,10 +775,6 @@ export default function Home() {
               </StudioScroll>
             </ScrollFadeWrap>
           </div>
-
-          {!popularLoading && popular.length > 3 && (
-            <MovieGrid movies={popular.slice(3, 6)} />
-          )}
 
           {!popularLoading && popular.length > 6 && (
             <MovieGrid movies={popular.slice(6)} />
