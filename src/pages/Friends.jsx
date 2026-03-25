@@ -174,9 +174,6 @@ const OverlapEmpty = styled.div`
   height: 72px;
   display: flex;
   align-items: center;
-  background: ${theme.bgCard};
-  border-radius: ${theme.radius};
-  padding: 0 16px;
 `;
 
 // Pending / Add friend styles
@@ -188,8 +185,8 @@ const AddFriendRow = styled.div`
 const Input = styled.input`
   flex: 1;
   padding: 14px 16px;
-  background: transparent;
-  border: 1px solid ${theme.border};
+  background: ${theme.bgCard};
+  border: none;
   border-radius: ${theme.radius};
   color: ${theme.text};
   font-size: 14px;
@@ -201,16 +198,13 @@ const Input = styled.input`
     font-size: 14px;
     font-family: ${theme.font};
   }
-  &:focus {
-    border-color: ${theme.textDimmed};
-  }
 `;
 
 const Btn = styled.button`
   padding: 14px 20px;
-  border: 1px solid ${theme.accent};
+  border: none;
   border-radius: ${theme.radius};
-  background: transparent;
+  background: rgba(254,178,0,0.1);
   color: ${theme.accent};
   font-size: 12px;
   font-weight: 500;
@@ -326,8 +320,8 @@ const InviteBox = styled.div`
 const InviteLink = styled.div`
   flex: 1;
   padding: 14px 16px;
-  background: transparent;
-  border: 1px solid ${theme.border};
+  background: ${theme.bgCard};
+  border: none;
   border-radius: ${theme.radius};
   color: ${theme.textDimmed};
   font-size: 14px;
@@ -341,9 +335,9 @@ const InviteLink = styled.div`
 
 const CopyBtn = styled.button`
   padding: 14px 20px;
-  border: 1px solid ${theme.border};
+  border: none;
   border-radius: ${theme.radius};
-  background: transparent;
+  background: rgba(255,242,212,0.1);
   color: ${theme.text};
   font-size: 12px;
   font-weight: 500;
@@ -352,10 +346,9 @@ const CopyBtn = styled.button`
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.1s, color 0.1s;
+  transition: opacity 0.1s;
   &:hover {
-    background: ${theme.text};
-    color: ${theme.bg};
+    opacity: 0.7;
   }
 `;
 
