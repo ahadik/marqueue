@@ -12,6 +12,9 @@ const Nav = styled.header`
   padding-top: env(safe-area-inset-top);
   background: ${theme.bg};
   z-index: 100;
+  @media (min-width: 600px) {
+    padding-top: calc(env(safe-area-inset-top) + 16px);
+  }
 `;
 
 const NavInner = styled.div`
@@ -65,7 +68,7 @@ const NavLink = styled(Link)`
   color: ${(p) => (p.$active ? theme.text : theme.textDimmed)};
   text-decoration: none;
   border-bottom: 1px solid ${(p) => (p.$active ? theme.accent : 'transparent')};
-  padding: 16px 8px;
+  padding: 16px 0;
   transition: color 0.1s;
   &:hover {
     color: ${theme.text};
@@ -121,11 +124,19 @@ export default function Header() {
         </TopRow>
         <BottomRow>
           <NavLinks>
-            {navItems.map(({ to, label }) => (
-              <NavLink key={to} to={to} $active={location.pathname === to}>
-                {label}
-              </NavLink>
-            ))}
+            {navItems.map(({ to, label }) => {
+              const active =
+                to === '/'
+                  ? location.pathname === '/' || location.pathname.startsWith('/genre') || location.pathname.startsWith('/studio')
+                  : to === '/friends'
+                    ? location.pathname.startsWith('/friends') || location.pathname.startsWith('/compare')
+                    : location.pathname.startsWith(to);
+              return (
+                <NavLink key={to} to={to} $active={active}>
+                  {label}
+                </NavLink>
+              );
+            })}
           </NavLinks>
         </BottomRow>
       </NavInner>

@@ -11,7 +11,8 @@ const Wrap = styled.div`
   color: ${theme.textDimmed};
   text-align: center;
   gap: 16px;
-  border: 1px solid ${theme.border};
+  background: ${theme.bgCard};
+  border: none;
   border-radius: ${theme.radius};
 `;
 

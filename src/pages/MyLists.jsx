@@ -25,7 +25,7 @@ const TabRow = styled.div`
 `;
 
 const Tab = styled.button`
-  padding: 16px 8px;
+  padding: 16px 0;
   border: none;
   border-bottom: 1px solid ${(p) => (p.$active ? theme.accent : 'transparent')};
   background: none;
@@ -130,6 +130,15 @@ const CardBtn = styled.button`
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: opacity 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  i {
+    font-size: 14px;
+    position: relative;
+    top: 0.5px;
+  }
   &:hover {
     opacity: 0.7;
   }
@@ -149,7 +158,7 @@ function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }
           {isQueue && (
             isSeen ? (
               <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => onMarkSeen(movie)}>
-                ✓ Seen
+                <i className="fa-solid fa-check" /> Seen
               </CardBtn>
             ) : (
               <CardBtn onClick={() => onMarkSeen(movie)}>
@@ -159,7 +168,7 @@ function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }
           )}
           {!isQueue && (
             <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} onClick={() => onAddToQueue(movie)}>
-              + Queue
+              <i className="fa-solid fa-plus" /> Queue
             </CardBtn>
           )}
           <CardBtn $color={theme.danger} $bg={theme.dangerBg} onClick={() => onRemove(movie.movieId)}>
@@ -172,7 +181,7 @@ function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }
 }
 
 export default function MyLists() {
-  const [tab, setTab] = useState('seen');
+  const [tab, setTab] = useState('watchlist');
   const { seen, watchlist, removeFromSeen, removeFromWatchlist, addToSeen, addToWatchlist, isInSeen } = useMovieLists();
 
   const movies = tab === 'seen' ? seen : watchlist;
@@ -193,18 +202,18 @@ export default function MyLists() {
     <Page>
       <TabRow>
         <Tab
-          $active={tab === 'seen'}
-          onClick={() => setTab('seen')}
-        >
-          Seen
-          <Count>{seen.length}</Count>
-        </Tab>
-        <Tab
           $active={tab === 'watchlist'}
           onClick={() => setTab('watchlist')}
         >
           Queue
           <Count>{watchlist.length}</Count>
+        </Tab>
+        <Tab
+          $active={tab === 'seen'}
+          onClick={() => setTab('seen')}
+        >
+          Seen
+          <Count>{seen.length}</Count>
         </Tab>
       </TabRow>
 

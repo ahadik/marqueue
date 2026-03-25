@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { AnimatePresence } from 'framer-motion';
@@ -20,11 +20,14 @@ const Page = styled.div`
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
 `;
 
 const SearchWrapper = styled.div`
-  padding: 16px 8px 8px;
+  padding: 16px 0 8px;
+  @media (min-width: 600px) {
+    padding-top: 32px;
+  }
 `;
 
 const SearchBar = styled.div`
@@ -33,7 +36,7 @@ const SearchBar = styled.div`
   align-items: center;
   gap: 10px;
   padding: 16px;
-  background: rgba(255,242,212,0.07);
+  background: ${theme.bgCard};
   border-radius: ${theme.radius};
 `;
 
@@ -104,26 +107,76 @@ const Spinner = styled.div`
   color: ${theme.textMuted};
 `;
 
+const ScrollFadeWrapOuter = styled.div`
+  position: relative;
+  overflow: hidden;
+  margin: 0 -8px;
+  @media (min-width: 600px) {
+    margin: 0;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    background: linear-gradient(to right, transparent, ${theme.bg});
+    pointer-events: none;
+    z-index: 1;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    background: linear-gradient(to left, transparent, ${theme.bg});
+    pointer-events: none;
+    z-index: 1;
+    opacity: ${(p) => (p.$showLeft ? 1 : 0)};
+    transition: opacity 0.2s;
+  }
+`;
+
+function ScrollFadeWrap({ children }) {
+  const scrollRef = useRef(null);
+  const [scrolledLeft, setScrolledLeft] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current?.querySelector('[data-scroll]');
+    if (!el) return;
+    const handler = () => setScrolledLeft(el.scrollLeft > 8);
+    el.addEventListener('scroll', handler, { passive: true });
+    return () => el.removeEventListener('scroll', handler);
+  }, []);
+
+  return (
+    <ScrollFadeWrapOuter ref={scrollRef} $showLeft={scrolledLeft}>
+      {children}
+    </ScrollFadeWrapOuter>
+  );
+}
+
 const GenreScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  margin: 0 -8px;
-  padding: 0 8px 4px;
+  padding: 0 48px 4px 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
   @media (min-width: 600px) {
-    margin: 0 -16px;
-    padding: 0 16px 4px;
+    padding: 0 48px 4px 0;
   }
 `;
 
 const GenreTile = styled.button`
   flex-shrink: 0;
-  width: 100px;
+  width: 108px;
   background: none;
   border: none;
   padding: 0;
@@ -132,8 +185,8 @@ const GenreTile = styled.button`
 `;
 
 const GenrePoster = styled.div`
-  width: 100px;
-  height: 140px;
+  width: 108px;
+  height: 151px;
   border-radius: ${theme.radius};
   overflow: hidden;
   background: ${theme.bgCard};
@@ -149,18 +202,22 @@ const GenrePoster = styled.div`
     position: absolute;
     inset: 0;
     border-radius: ${theme.radius};
-    background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.2) 45%, transparent 70%);
+    background: rgba(0,0,0,0.6);
     pointer-events: none;
   }
 `;
 
 const GenreLabel = styled.span`
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   right: 0;
-  padding: 0 8px 8px;
-  font-size: 13px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 16px;
   font-family: ${theme.fontDisplay};
   color: ${theme.text};
   text-align: center;
@@ -172,22 +229,20 @@ const StudioScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  margin: 0 -8px;
-  padding: 0 8px 4px;
+  padding: 0 48px 4px 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
   @media (min-width: 600px) {
-    margin: 0 -16px;
-    padding: 0 16px 4px;
+    padding: 0 48px 4px 0;
   }
 `;
 
 const StudioTile = styled.button`
   flex-shrink: 0;
-  width: 120px;
+  width: 164px;
   background: none;
   border: none;
   padding: 0;
@@ -199,8 +254,8 @@ const StudioTile = styled.button`
 `;
 
 const StudioLogo = styled.div`
-  width: 120px;
-  height: 64px;
+  width: 164px;
+  height: 80px;
   border-radius: ${theme.radius};
   background: ${props => props.$bgColor || theme.bgCard};
   display: flex;
@@ -213,7 +268,7 @@ const StudioLogo = styled.div`
     max-height: 60%;
     object-fit: contain;
     display: block;
-    filter: ${props => props.$monoFilter ? 'brightness(0) invert(1)' : 'none'};
+    filter: ${props => props.$useOriginal ? 'none' : 'brightness(0) invert(1)'};
   }
 `;
 
@@ -233,22 +288,20 @@ const FriendsScroll = styled.div`
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  margin: 0 -8px;
-  padding: 0 8px 4px;
+  padding: 0 48px 4px 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
   @media (min-width: 600px) {
-    margin: 0 -16px;
-    padding: 0 16px 4px;
+    padding: 0 48px 4px 0;
   }
 `;
 
 const FriendMovieTile = styled.button`
   flex-shrink: 0;
-  width: 100px;
+  width: 108px;
   background: none;
   border: none;
   padding: 0;
@@ -261,8 +314,8 @@ const FriendMovieTile = styled.button`
 
 const FriendMoviePoster = styled.div`
   position: relative;
-  width: 100px;
-  height: 140px;
+  width: 108px;
+  height: 151px;
   border-radius: ${theme.radius};
   overflow: hidden;
   background: ${theme.bgCard};
@@ -283,10 +336,10 @@ const FriendAvatarStack = styled.div`
 `;
 
 const FriendAvatar = styled.img`
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1.5px solid ${theme.bgCard};
+  border: 1px solid ${theme.bgCard};
   object-fit: cover;
   display: block;
   flex-shrink: 0;
@@ -296,16 +349,16 @@ const FriendAvatar = styled.img`
 `;
 
 const FriendAvatarFallback = styled.div`
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1.5px solid ${theme.bgCard};
+  border: 1px solid ${theme.bgCard};
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 8px;
+  font-size: 9px;
   font-family: ${theme.font};
   flex-shrink: 0;
   &:not(:first-child) {
@@ -315,24 +368,27 @@ const FriendAvatarFallback = styled.div`
 
 
 const STUDIO_COLORS = {
-  2:      '#0a3278', // Disney — royal blue
-  3:      '#0a2d7a', // Pixar — deep indigo-blue
-  4:      '#0f3a5c', // Paramount — steel blue
-  12:     '#6b0e1e', // New Line — deep crimson
-  14:     '#2a1b5c', // Miramax — deep indigo
-  25:     '#7a2008', // 20th Century — dark rust
-  33:     '#0a2b6e', // Universal — dark navy
-  34:     '#1a3a5a', // Columbia — slate blue
-  174:    '#0f2d6e', // Warner Bros. — dark blue
-  420:    '#4a0e14', // Marvel Studios — dark maroon
-  1632:   '#4a1060', // Lionsgate — dark purple
-  2739:   '#004d56', // IFC Films — dark teal
-  3287:   '#0f0f3a', // Blumhouse — near-black navy
-  10146:  '#1e3d10', // Focus Features — dark forest green
-  10342:  '#2a3d58', // Studio Ghibli — dusty blue
-  41077:  '#2e2420', // A24 — warm dark brown
-  108222: '#5a0f2e', // Annapurna — dark burgundy
+  2:      '#0163A4', // Disney
+  3:      '#000000', // Pixar
+  4:      '#0166A4', // Paramount
+  12:     '#05007E', // New Line
+  14:     '#2a1b5c', // Miramax
+  25:     '#666666', // 20th Century Fox
+  33:     '#0a2b6e', // Universal
+  34:     '#1a3a5a', // Columbia
+  174:    '#0f2d6e', // Warner Bros.
+  420:    '#ffffff', // Marvel Studios
+  1632:   '#202A5D', // Lionsgate
+  2739:   '#000000', // IFC Films
+  3287:   '#000000', // Blumhouse / Screen Gems
+  10146:  '#141414', // Focus Features
+  10342:  '#2a3d58', // Studio Ghibli
+  41077:  '#000000', // A24
+  108222: '#0F0F0F', // Annapurna
 };
+
+// Studios with light backgrounds where logos should be darkened instead of inverted
+const LIGHT_BG_STUDIOS = new Set([420, 25]); // Marvel, 20th Century Fox
 
 // Dark neutral bg for full-color logos so they render naturally
 const COLORED_LOGO_BG = '#1a1a1a';
@@ -400,13 +456,14 @@ export default function Home() {
       .finally(() => setPopularLoading(false));
     getGenresWithPosters().then(setGenres);
     getStudiosWithLogos().then(async (list) => {
-      setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a', isColored: false })));
+      setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a', isColored: false, lightBg: LIGHT_BG_STUDIOS.has(s.id) })));
       const colorResults = await Promise.all(
         list.map(s => s.logoPath ? analyzeLogoColor(`${LOGO_BASE}${s.logoPath}`) : Promise.resolve(false))
       );
       setStudios(list.map((s, i) => ({
         ...s,
         isColored: colorResults[i],
+        lightBg: LIGHT_BG_STUDIOS.has(s.id),
         bgColor: STUDIO_COLORS[s.id] || (colorResults[i] ? COLORED_LOGO_BG : '#1c2a3a'),
       })));
     });
@@ -449,7 +506,7 @@ export default function Home() {
       </AnimatePresence>
       <SearchWrapper>
         <SearchBar>
-          <SearchIcon><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></SearchIcon>
+          <SearchIcon><i className="fa-solid fa-magnifying-glass" /></SearchIcon>
           <SearchInput
             type="text"
             placeholder="Search for a film"
@@ -457,7 +514,7 @@ export default function Home() {
             onChange={(e) => handleSearch(e.target.value)}
           />
           {query && (
-            <ClearBtn onClick={() => handleSearch('')}>✕</ClearBtn>
+            <ClearBtn onClick={() => handleSearch('')}><i className="fa-solid fa-xmark" /></ClearBtn>
           )}
         </SearchBar>
       </SearchWrapper>
@@ -489,7 +546,8 @@ export default function Home() {
               <SectionHeader>
                 <SectionTitle>Explore by Genre</SectionTitle>
               </SectionHeader>
-              <GenreScroll>
+              <ScrollFadeWrap>
+              <GenreScroll data-scroll>
                 {genres.map((g) => (
                   <GenreTile key={g.id} onClick={() => navigate(`/genre/${g.id}`)}>
                     <GenrePoster>
@@ -501,10 +559,11 @@ export default function Home() {
                         />
                       )}
                     </GenrePoster>
-                    <GenreLabel>{g.name}</GenreLabel>
+                    <GenreLabel>{g.name === 'Documentary' ? 'Docs' : g.name}</GenreLabel>
                   </GenreTile>
                 ))}
               </GenreScroll>
+              </ScrollFadeWrap>
             </>
           )}
 
@@ -518,14 +577,15 @@ export default function Home() {
           )}
 
           {studios.length > 0 && (
-            <>
+            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <SectionHeader>
                 <SectionTitle>Browse by Studio</SectionTitle>
               </SectionHeader>
-              <StudioScroll>
+              <ScrollFadeWrap>
+              <StudioScroll data-scroll>
                 {studios.map((s) => (
                   <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
-                    <StudioLogo $bgColor={s.bgColor} $monoFilter={!s.isColored}>
+                    <StudioLogo $bgColor={s.bgColor} $useOriginal={[174, 420, 3287, 108222, 2739].includes(s.id)}>
                       {s.logoPath
                         ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
                         : <StudioLogoText>{s.name}</StudioLogoText>
@@ -534,7 +594,8 @@ export default function Home() {
                   </StudioTile>
                 ))}
               </StudioScroll>
-            </>
+              </ScrollFadeWrap>
+            </div>
           )}
 
           {!popularLoading && popular.length > 3 && (
@@ -542,11 +603,12 @@ export default function Home() {
           )}
 
           {moviesWithFriends.length > 0 && (
-            <>
+            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <SectionHeader>
-                <SectionTitle>Friends' Watchlists</SectionTitle>
+                <SectionTitle>From Friends' Lists</SectionTitle>
               </SectionHeader>
-              <FriendsScroll>
+              <ScrollFadeWrap>
+              <FriendsScroll data-scroll>
                 {moviesWithFriends.map(({ movie, friends: movieFriends }) => (
                   <FriendMovieTile
                     key={movie.movieId}
@@ -584,7 +646,8 @@ export default function Home() {
                   </FriendMovieTile>
                 ))}
               </FriendsScroll>
-            </>
+              </ScrollFadeWrap>
+            </div>
           )}
 
           {!popularLoading && popular.length > 6 && (

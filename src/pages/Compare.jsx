@@ -23,19 +23,17 @@ const Page = styled.div`
 const BackBtn = styled.button`
   background: none;
   border: none;
-  color: ${theme.textDimmed};
+  color: ${theme.accent};
   cursor: pointer;
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 8px;
+  font-size: 20px;
+  font-family: ${theme.fontDisplay};
+  padding: 24px 8px 8px;
   align-self: flex-start;
   display: flex;
   align-items: center;
   gap: 6px;
   &:hover {
-    color: ${theme.text};
+    color: ${theme.accentHover};
   }
 `;
 
@@ -69,9 +67,9 @@ const Section = styled.section`
 const SectionHeader = styled.div`
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid ${theme.border};
+  gap: 8px;
+  padding: 0 8px;
+  margin-top: 8px;
 `;
 
 const SectionTitle = styled.h2`
@@ -82,6 +80,13 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
+  padding-bottom: 0;
+`;
+
+const SectionDash = styled.span`
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
 `;
 
 const SectionCount = styled.span`
@@ -171,6 +176,15 @@ const CardBtn = styled.button`
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: opacity 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  i {
+    font-size: 14px;
+    position: relative;
+    top: 0.5px;
+  }
   &:hover {
     opacity: 0.7;
   }
@@ -211,7 +225,7 @@ function CompareCard({ movie }) {
         <ButtonRow>
           {inSeen ? (
             <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => removeFromSeen(movie.movieId)}>
-              ✓ Seen
+              <i className="fa-solid fa-check" /> Seen
             </CardBtn>
           ) : (
             <CardBtn onClick={() => addToSeen(movie)}>
@@ -220,11 +234,11 @@ function CompareCard({ movie }) {
           )}
           {inWatchlist ? (
             <CardBtn $color={theme.watchlist} $bg={theme.watchlistBg} onClick={() => removeFromWatchlist(movie.movieId)}>
-              ✓ Queue
+              <i className="fa-solid fa-check" /> Queue
             </CardBtn>
           ) : (
             <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} disabled={inSeen} onClick={() => addToWatchlist(movie)}>
-              + Queue
+              <i className="fa-solid fa-plus" /> Queue
             </CardBtn>
           )}
         </ButtonRow>
@@ -238,7 +252,8 @@ function CompareSection({ title, desc, movies }) {
     <Section>
       <SectionHeader>
         <SectionTitle>{title}</SectionTitle>
-        <SectionCount>— {movies.length}</SectionCount>
+        <SectionDash>—</SectionDash>
+        <SectionCount>{movies.length}</SectionCount>
       </SectionHeader>
       {movies.length === 0 ? (
         <EmptyState icon="—" message={desc} />
@@ -276,7 +291,7 @@ export default function Compare() {
 
   return (
     <Page>
-      <BackBtn onClick={() => navigate('/friends')}>← Friends</BackBtn>
+      <BackBtn onClick={() => navigate('/friends')}><i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends</BackBtn>
 
       <TitleSection>
         <PageTitle>You & {friendName}</PageTitle>

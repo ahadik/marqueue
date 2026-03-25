@@ -26,7 +26,7 @@ const Sheet = styled(motion.div)`
   background: ${theme.bgCard};
   border-radius: 24px 24px 0 0;
   width: 100%;
-  max-width: 640px;
+  max-width: 800px;
   max-height: 92dvh;
   overflow-y: auto;
   display: flex;
@@ -59,6 +59,9 @@ const PosterRow = styled.div`
   gap: 16px;
   padding: 20px 20px 0;
   align-items: flex-start;
+  @media (min-width: 600px) {
+    padding: 20px 32px 0;
+  }
 `;
 
 const Poster = styled.img`
@@ -123,10 +126,13 @@ const Rating = styled.span`
 `;
 
 const Body = styled.div`
-  padding: 20px;
+  padding: 20px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  @media (min-width: 600px) {
+    padding: 20px 32px 64px;
+  }
 `;
 
 const Section = styled.div`
@@ -204,6 +210,15 @@ const ActionBtn = styled.button`
   font-family: ${theme.font};
   cursor: pointer;
   transition: opacity 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  i {
+    font-size: 14px;
+    position: relative;
+    top: 0.5px;
+  }
   &:hover { opacity: 0.7; }
   &:disabled { opacity: 0.35; cursor: default; }
 `;
@@ -336,7 +351,7 @@ export default function MovieDetailModal({ movie, onClose }) {
               {formatted.voteAverage > 0 && (
                 <>
                   <MetaDot>·</MetaDot>
-                  <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
+                  <Rating><i className="fa-solid fa-star" style={{ fontSize: 11 }} /> {formatted.voteAverage.toFixed(1)}</Rating>
                 </>
               )}
             </MetaRow>
@@ -388,7 +403,7 @@ export default function MovieDetailModal({ movie, onClose }) {
               disabled={actionLoading}
               onClick={() => handle(() => removeFromSeen(formatted.movieId))}
             >
-              ✓ Seen
+              <i className="fa-solid fa-check" /> Seen
             </ActionBtn>
           ) : (
             <ActionBtn
@@ -405,7 +420,7 @@ export default function MovieDetailModal({ movie, onClose }) {
               disabled={actionLoading}
               onClick={() => handle(() => removeFromWatchlist(formatted.movieId))}
             >
-              ✓ Queue
+              <i className="fa-solid fa-check" /> Queue
             </ActionBtn>
           ) : (
             <ActionBtn
@@ -414,7 +429,7 @@ export default function MovieDetailModal({ movie, onClose }) {
               disabled={actionLoading || inSeen}
               onClick={() => handle(() => addToWatchlist(formatted))}
             >
-              + Queue
+              <i className="fa-solid fa-plus" /> Queue
             </ActionBtn>
           )}
         </ActionsRow>
