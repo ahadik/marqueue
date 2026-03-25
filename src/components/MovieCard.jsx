@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { IMG_BASE, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
+import { useFriendSignals } from '../contexts/FriendSignalsContext';
 import MovieDetailModal from './MovieDetailModal';
 
 const POSTER_H = 249;
@@ -114,19 +115,77 @@ const Rating = styled.span`
   color: ${theme.ratingOrange};
 `;
 
-const GenreTags = styled.div`
+const FriendSignals = styled.div`
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+const SignalRow = styled.div`
+  display: flex;
+  flex-direction: column;
   gap: 4px;
 `;
 
-const GenreTag = styled.span`
+const SignalLabel = styled.span`
   font-family: ${theme.font};
   font-size: 11px;
   color: ${theme.textMuted};
-  background: rgba(255, 242, 212, 0.07);
-  border-radius: ${theme.radiusSm};
-  padding: 1px 7px 3px;
+  line-height: 1.3;
+`;
+
+const AvatarRow = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+`;
+
+const SignalAvatar = styled.img`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  &:not(:first-child) {
+    margin-left: -6px;
+  }
+`;
+
+const SignalAvatarFallback = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  background: ${theme.bgInput};
+  color: ${theme.text};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: ${theme.font};
+  font-weight: 500;
+  flex-shrink: 0;
+  &:not(:first-child) {
+    margin-left: -6px;
+  }
+`;
+
+const OverflowBubble = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  background: ${theme.bgInput};
+  color: ${theme.textMuted};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: ${theme.font};
+  flex-shrink: 0;
+  margin-left: -6px;
 `;
 
 const ActionBtn = styled.button`
@@ -159,9 +218,47 @@ const ActionBtn = styled.button`
   }
 `;
 
+function formatFriendNames(friends, verb) {
+  const names = friends.map((f) => {
+    const name = f.displayName || 'Someone';
+    return name.split(' ')[0]; // first name only
+  });
+
+  if (names.length === 1) return `${names[0]} ${verb}`;
+  if (names.length === 2) return `${names[0]} & ${names[1]} ${verb}`;
+  if (names.length === 3) return `${names[0]}, ${names[1]} & ${names[2]} ${verb}`;
+  const shown = names.slice(0, 2);
+  return `${shown.join(', ')} +${names.length - 2} ${verb}`;
+}
+
+function FriendAvatars({ friends }) {
+  const visible = friends.slice(0, 3);
+  const overflow = friends.length - 3;
+
+  return (
+    <AvatarRow>
+      {visible.map((f) =>
+        f.photoURL ? (
+          <SignalAvatar
+            key={f.uid}
+            src={f.photoURL}
+            alt={f.displayName || ''}
+          />
+        ) : (
+          <SignalAvatarFallback key={f.uid}>
+            {(f.displayName || '?')[0].toUpperCase()}
+          </SignalAvatarFallback>
+        )
+      )}
+      {overflow > 0 && <OverflowBubble>+{overflow}</OverflowBubble>}
+    </AvatarRow>
+  );
+}
+
 export default function MovieCard({ movie, showActions = true }) {
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
     useMovieLists();
+  const { signalMap } = useFriendSignals();
   const [loading, setLoading] = useState(false);
   const [showDetail, setShowDetail] = useState(false);
 
@@ -169,6 +266,10 @@ export default function MovieCard({ movie, showActions = true }) {
   const inSeen = isInSeen(formatted.movieId);
   const inWatchlist = isInWatchlist(formatted.movieId);
   const year = formatted.releaseDate?.slice(0, 4);
+
+  const signals = signalMap.get(String(formatted.movieId));
+  const wantToWatch = signals?.wantToWatch || [];
+  const haveSeen = signals?.haveSeen || [];
 
   async function handle(fn) {
     setLoading(true);
@@ -209,12 +310,21 @@ export default function MovieCard({ movie, showActions = true }) {
               <Rating><i className="fa-solid fa-star" style={{ fontSize: 11 }} /> {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
-          {formatted.genres.length > 0 && (
-            <GenreTags>
-              {formatted.genres.slice(0, 2).map((g) => (
-                <GenreTag key={g}>{g}</GenreTag>
-              ))}
-            </GenreTags>
+          {(wantToWatch.length > 0 || haveSeen.length > 0) && (
+            <FriendSignals>
+              {wantToWatch.length > 0 && (
+                <SignalRow>
+                  <SignalLabel>{formatFriendNames(wantToWatch, wantToWatch.length === 1 ? 'wants to watch' : 'want to watch')}</SignalLabel>
+                  <FriendAvatars friends={wantToWatch} />
+                </SignalRow>
+              )}
+              {haveSeen.length > 0 && (
+                <SignalRow>
+                  <SignalLabel>{formatFriendNames(haveSeen, haveSeen.length === 1 ? 'has seen' : 'have seen')}</SignalLabel>
+                  <FriendAvatars friends={haveSeen} />
+                </SignalRow>
+              )}
+            </FriendSignals>
           )}
         </BottomContent>
 

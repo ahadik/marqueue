@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { MovieListProvider } from './contexts/MovieListContext';
+import { FriendSignalsProvider } from './contexts/FriendSignalsContext';
 import Header from './components/Header';
 import Login from './pages/Login';
 import Home from './pages/Home';
@@ -91,7 +92,9 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <MovieListProvider>
-          <AppRoutes />
+          <FriendSignalsProvider>
+            <AppRoutes />
+          </FriendSignalsProvider>
         </MovieListProvider>
       </AuthProvider>
     </BrowserRouter>
