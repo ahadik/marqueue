@@ -1,6 +1,6 @@
 export const theme = {
   bg: '#2d2628',
-  bgCard: '#211E1F',
+  bgCard: '#1C1919',
   bgCardHover: '#1e1c1c',
   bgInput: '#302c2a',
   accent: '#feb200',

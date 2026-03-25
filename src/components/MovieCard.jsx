@@ -77,7 +77,7 @@ const BottomContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 8px 4px;
+  padding: 8px 8px;
   overflow: hidden;
 `;
 
@@ -86,8 +86,9 @@ const Title = styled.div`
   font-size: 24px;
   font-weight: 400;
   color: ${theme.text};
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: -0.01em;
+  margin-bottom: -8px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -125,7 +126,7 @@ const GenreTag = styled.span`
   color: ${theme.textMuted};
   background: rgba(255, 242, 212, 0.07);
   border-radius: ${theme.radiusSm};
-  padding: 2px 7px;
+  padding: 1px 7px 3px;
 `;
 
 const ActionBtn = styled.button`
@@ -143,7 +144,12 @@ const ActionBtn = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
+  i {
+    font-size: 14px;
+    position: relative;
+    top: 0.5px;
+  }
   &:hover {
     opacity: 0.7;
   }
@@ -200,7 +206,7 @@ export default function MovieCard({ movie, showActions = true }) {
             {year && <MetaYear>{year}</MetaYear>}
             {year && formatted.voteAverage > 0 && <MetaDash>–</MetaDash>}
             {formatted.voteAverage > 0 && (
-              <Rating>★ {formatted.voteAverage.toFixed(1)}</Rating>
+              <Rating><i className="fa-solid fa-star" style={{ fontSize: 11 }} /> {formatted.voteAverage.toFixed(1)}</Rating>
             )}
           </Meta>
           {formatted.genres.length > 0 && (
@@ -221,7 +227,7 @@ export default function MovieCard({ movie, showActions = true }) {
                 disabled={loading}
                 onClick={() => handle(() => removeFromSeen(formatted.movieId))}
               >
-                ✓ Seen
+                <i className="fa-solid fa-check" /> Seen
               </ActionBtn>
             ) : (
               <ActionBtn
@@ -240,7 +246,7 @@ export default function MovieCard({ movie, showActions = true }) {
                   handle(() => removeFromWatchlist(formatted.movieId))
                 }
               >
-                ✓ Queue
+                <i className="fa-solid fa-check" /> Queue
               </ActionBtn>
             ) : (
               <ActionBtn
@@ -249,7 +255,7 @@ export default function MovieCard({ movie, showActions = true }) {
                 disabled={loading || inSeen}
                 onClick={() => handle(() => addToWatchlist(formatted))}
               >
-                + Queue
+                <i className="fa-solid fa-plus" /> Queue
               </ActionBtn>
             )}
           </ActionsRow>

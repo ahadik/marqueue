@@ -36,8 +36,7 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid ${theme.border};
+  padding-bottom: 0;
 `;
 
 const FriendsGrid = styled.div`
@@ -175,6 +174,9 @@ const OverlapEmpty = styled.div`
   height: 72px;
   display: flex;
   align-items: center;
+  background: ${theme.bgCard};
+  border-radius: ${theme.radius};
+  padding: 0 16px;
 `;
 
 // Pending / Add friend styles
@@ -310,6 +312,9 @@ const Empty = styled.p`
   font-family: ${theme.font};
   margin: 0;
   line-height: 1.6;
+  background: ${theme.bgCard};
+  border-radius: ${theme.radius};
+  padding: 24px 16px;
 `;
 
 const InviteBox = styled.div`

@@ -21,19 +21,20 @@ const Page = styled.div`
 const BackBtn = styled.button`
   background: none;
   border: none;
-  color: ${theme.textMuted};
-  font-size: 13px;
-  font-family: ${theme.font};
+  color: ${theme.accent};
+  font-size: 20px;
+  font-family: ${theme.fontDisplay};
   cursor: pointer;
-  padding: 8px 8px 0;
+  padding: 24px 8px 8px;
   align-self: flex-start;
   &:hover {
-    color: ${theme.text};
+    color: ${theme.accentHover};
   }
 `;
 
 const SectionHeader = styled.div`
   padding: 0 8px;
+  margin-top: 8px;
 `;
 
 const SectionTitle = styled.h2`
@@ -44,8 +45,7 @@ const SectionTitle = styled.h2`
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0;
-  padding: 8px 0;
-  border-bottom: 1px solid ${theme.border};
+  padding-bottom: 0;
 `;
 
 const Spinner = styled.div`
@@ -76,7 +76,7 @@ export default function Studio() {
 
   return (
     <Page>
-      <BackBtn onClick={() => navigate('/')}>← Back</BackBtn>
+      <BackBtn onClick={() => navigate('/')}><i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Back</BackBtn>
       <SectionHeader>
         <SectionTitle>{studioName}</SectionTitle>
       </SectionHeader>
