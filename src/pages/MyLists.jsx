@@ -9,6 +9,7 @@ const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
   max-width: 1200px;
   @media (min-width: 600px) {
+    padding-top: calc(${theme.headerHeight} + 48px);
     padding-left: 16px;
     padding-right: 16px;
   }

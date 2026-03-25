@@ -124,6 +124,10 @@ const ScrollFadeWrapOuter = styled.div`
     background: linear-gradient(to right, transparent, ${theme.bg});
     pointer-events: none;
     z-index: 1;
+    display: none;
+    @media (min-width: 600px) {
+      display: block;
+    }
   }
   &::before {
     content: '';
@@ -137,6 +141,10 @@ const ScrollFadeWrapOuter = styled.div`
     z-index: 1;
     opacity: ${(p) => (p.$showLeft ? 1 : 0)};
     transition: opacity 0.2s;
+    display: none;
+    @media (min-width: 600px) {
+      display: block;
+    }
   }
 `;
 
