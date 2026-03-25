@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import styled from 'styled-components';
+import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { useMovieLists } from '../contexts/MovieListContext';
 import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
+import MovieDetailModal from '../components/MovieDetailModal';
+import Toast from '../components/Toast';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
@@ -60,8 +63,7 @@ const Card = styled.div`
   overflow: hidden;
   border-radius: ${theme.radius};
   position: relative;
-  display: flex;
-  flex-direction: column;
+  cursor: pointer;
   transition: background 0.1s;
   &:hover {
     background: ${theme.bgCardHover};
@@ -73,7 +75,7 @@ const Poster = styled.img`
   aspect-ratio: 2/3;
   object-fit: cover;
   display: block;
-  border-radius: ${theme.radius} ${theme.radius} 0 0;
+  border-radius: ${theme.radius};
 `;
 
 const NoPoster = styled.div`
@@ -90,93 +92,80 @@ const NoPoster = styled.div`
   padding: 12px;
   text-align: center;
   box-sizing: border-box;
+  border-radius: ${theme.radius};
 `;
 
-const CardInfo = styled.div`
-  padding: 10px 12px;
-  flex: 1;
+const FabRow = styled.div`
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
   display: flex;
-  flex-direction: column;
-`;
-
-const CardTitle = styled.div`
-  font-family: ${theme.fontDisplay};
-  font-size: 18px;
-  font-weight: 400;
-  color: ${theme.text};
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-bottom: 10px;
-  line-height: 1.3;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  flex-direction: column;
   gap: 6px;
-  margin-top: auto;
 `;
 
-const CardBtn = styled.button`
-  width: 100%;
-  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
-  color: ${(p) => p.$color || theme.text};
+const FabBtn = styled.button`
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: none;
-  border-radius: ${theme.radiusSm};
-  padding: 8px;
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: opacity 0.1s;
+  background: ${(p) => p.$bg || 'rgba(20,18,18,0.82)'};
+  color: ${(p) => p.$color || theme.text};
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  i {
-    font-size: 14px;
-    position: relative;
-    top: 0.5px;
-  }
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: opacity 0.1s, transform 0.1s;
   &:hover {
-    opacity: 0.7;
+    opacity: 0.8;
+    transform: scale(1.07);
+  }
+  &:active {
+    transform: scale(0.93);
   }
 `;
 
-function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }) {
+function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen, onShowDetail }) {
   return (
-    <Card>
+    <Card onClick={() => onShowDetail(movie)}>
       {movie.posterPath ? (
         <Poster src={`${IMG_BASE}${movie.posterPath}`} alt={movie.title} loading="lazy" />
       ) : (
         <NoPoster>{movie.title}</NoPoster>
       )}
-      <CardInfo>
-        <CardTitle>{movie.title}</CardTitle>
-        <ButtonRow>
-          {isQueue && (
-            isSeen ? (
-              <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => onMarkSeen(movie)}>
-                <i className="fa-solid fa-check" /> Seen
-              </CardBtn>
-            ) : (
-              <CardBtn onClick={() => onMarkSeen(movie)}>
-                Seen
-              </CardBtn>
-            )
-          )}
-          {!isQueue && (
-            <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} onClick={() => onAddToQueue(movie)}>
-              <i className="fa-solid fa-plus" /> Queue
-            </CardBtn>
-          )}
-          <CardBtn $color={theme.danger} $bg={theme.dangerBg} onClick={() => onRemove(movie.movieId)}>
-            Remove
-          </CardBtn>
-        </ButtonRow>
-      </CardInfo>
+      <FabRow>
+        {isQueue && (
+          <FabBtn
+            $color={isSeen ? theme.seen : theme.text}
+            $bg={isSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)'}
+            onClick={(e) => { e.stopPropagation(); onMarkSeen(movie); }}
+            title="Mark as seen"
+          >
+            <i className="fa-solid fa-check" />
+          </FabBtn>
+        )}
+        {!isQueue && (
+          <FabBtn
+            $color={theme.accent}
+            $bg="rgba(20,18,18,0.82)"
+            onClick={(e) => { e.stopPropagation(); onAddToQueue(movie); }}
+            title="Add to queue"
+          >
+            <i className="fa-solid fa-plus" />
+          </FabBtn>
+        )}
+        <FabBtn
+          $color={theme.danger}
+          $bg="rgba(20,18,18,0.82)"
+          onClick={(e) => { e.stopPropagation(); onRemove(movie.movieId); }}
+          title="Remove"
+        >
+          <i className="fa-solid fa-xmark" />
+        </FabBtn>
+      </FabRow>
     </Card>
   );
 }
@@ -184,35 +173,58 @@ function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen }
 export default function MyLists() {
   const [tab, setTab] = useState('watchlist');
   const { seen, watchlist, removeFromSeen, removeFromWatchlist, addToSeen, addToWatchlist, isInSeen } = useMovieLists();
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const movies = tab === 'seen' ? seen : watchlist;
   const onRemove = tab === 'seen' ? removeFromSeen : removeFromWatchlist;
   const isQueue = tab === 'watchlist';
 
+  function showToast(message, icon, iconColor) {
+    setToast({ message, icon, iconColor });
+  }
+
   async function handleMarkSeen(movie) {
     await addToSeen(movie);
     await removeFromWatchlist(movie.movieId);
+    showToast('Marked as seen', 'fa-solid fa-check', theme.seen);
   }
 
   async function handleAddToQueue(movie) {
     await addToWatchlist(movie);
     await removeFromSeen(movie.movieId);
+    showToast('Added to queue', 'fa-solid fa-plus', theme.accent);
   }
+
+  async function handleRemove(movieId) {
+    await onRemove(movieId);
+    showToast('Removed', 'fa-solid fa-xmark', theme.danger);
+  }
+
+  const handleShowDetail = useCallback((movie) => setSelectedMovie(movie), []);
+  const handleCloseDetail = useCallback(() => setSelectedMovie(null), []);
 
   return (
     <Page>
+      <AnimatePresence>
+        {selectedMovie && (
+          <MovieDetailModal movie={selectedMovie} onClose={handleCloseDetail} />
+        )}
+      </AnimatePresence>
+
+      <Toast
+        message={toast?.message}
+        icon={toast?.icon}
+        iconColor={toast?.iconColor}
+        onDone={() => setToast(null)}
+      />
+
       <TabRow>
-        <Tab
-          $active={tab === 'watchlist'}
-          onClick={() => setTab('watchlist')}
-        >
+        <Tab $active={tab === 'watchlist'} onClick={() => setTab('watchlist')}>
           Queue
           <Count>{watchlist.length}</Count>
         </Tab>
-        <Tab
-          $active={tab === 'seen'}
-          onClick={() => setTab('seen')}
-        >
+        <Tab $active={tab === 'seen'} onClick={() => setTab('seen')}>
           Seen
           <Count>{seen.length}</Count>
         </Tab>
@@ -233,11 +245,12 @@ export default function MyLists() {
             <ListCard
               key={movie.movieId}
               movie={movie}
-              onRemove={onRemove}
+              onRemove={handleRemove}
               onMarkSeen={handleMarkSeen}
               onAddToQueue={handleAddToQueue}
               isQueue={isQueue}
               isSeen={isInSeen(movie.movieId)}
+              onShowDetail={handleShowDetail}
             />
           ))}
         </Grid>
