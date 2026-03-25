@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import styled from 'styled-components';
 import { theme } from '../theme';
 import { useMovieLists } from '../contexts/MovieListContext';
 import { useFriendLists } from '../hooks/useFriendLists';
-import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
+import MovieDetailModal from '../components/MovieDetailModal';
+import PosterCard from '../components/PosterCard';
+import Toast from '../components/Toast';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
@@ -101,99 +104,6 @@ const Grid = styled.div`
   gap: 8px;
 `;
 
-const MovieCard = styled.div`
-  background: ${theme.bgCard};
-  overflow: hidden;
-  border-radius: ${theme.radius};
-  display: flex;
-  flex-direction: column;
-  transition: background 0.1s;
-  &:hover {
-    background: ${theme.bgCardHover};
-  }
-`;
-
-const Poster = styled.img`
-  width: 100%;
-  aspect-ratio: 2/3;
-  object-fit: cover;
-  display: block;
-  border-radius: ${theme.radius} ${theme.radius} 0 0;
-`;
-
-const NoPoster = styled.div`
-  width: 100%;
-  aspect-ratio: 2/3;
-  background: ${theme.bgInput};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${theme.textMuted};
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.04em;
-  padding: 12px;
-  text-align: center;
-  box-sizing: border-box;
-`;
-
-const CardInfo = styled.div`
-  padding: 10px 12px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-`;
-
-const MovieTitle = styled.div`
-  font-family: ${theme.fontDisplay};
-  font-size: 13px;
-  font-weight: 400;
-  color: ${theme.text};
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.3;
-  margin-bottom: 10px;
-`;
-
-const ButtonRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
-`;
-
-const CardBtn = styled.button`
-  width: 100%;
-  background: ${(p) => p.$bg || 'rgba(255,242,212,0.1)'};
-  color: ${(p) => p.$color || theme.text};
-  border: none;
-  border-radius: ${theme.radiusSm};
-  padding: 8px;
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: opacity 0.1s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  i {
-    font-size: 14px;
-    position: relative;
-    top: 0.5px;
-  }
-  &:hover {
-    opacity: 0.7;
-  }
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-`;
-
 const Spinner = styled.div`
   text-align: center;
   padding: 80px;
@@ -204,50 +114,49 @@ const Spinner = styled.div`
   color: ${theme.textMuted};
 `;
 
-function CompareCard({ movie }) {
+function CompareCard({ movie, onShowDetail, onToast }) {
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } = useMovieLists();
   const inSeen = isInSeen(movie.movieId);
   const inWatchlist = isInWatchlist(movie.movieId);
 
-  return (
-    <MovieCard>
-      {movie.posterPath ? (
-        <Poster
-          src={`${IMG_BASE}${movie.posterPath}`}
-          alt={movie.title}
-          loading="lazy"
-        />
-      ) : (
-        <NoPoster>{movie.title}</NoPoster>
-      )}
-      <CardInfo>
-        <MovieTitle>{movie.title}</MovieTitle>
-        <ButtonRow>
-          {inSeen ? (
-            <CardBtn $color={theme.seen} $bg={theme.seenBg} onClick={() => removeFromSeen(movie.movieId)}>
-              <i className="fa-solid fa-check" /> Seen
-            </CardBtn>
-          ) : (
-            <CardBtn onClick={() => addToSeen(movie)}>
-              Seen
-            </CardBtn>
-          )}
-          {inWatchlist ? (
-            <CardBtn $color={theme.watchlist} $bg={theme.watchlistBg} onClick={() => removeFromWatchlist(movie.movieId)}>
-              <i className="fa-solid fa-check" /> Queue
-            </CardBtn>
-          ) : (
-            <CardBtn $color={theme.accent} $bg={'rgba(254,178,0,0.1)'} disabled={inSeen} onClick={() => addToWatchlist(movie)}>
-              <i className="fa-solid fa-plus" /> Queue
-            </CardBtn>
-          )}
-        </ButtonRow>
-      </CardInfo>
-    </MovieCard>
-  );
+  const actions = [
+    {
+      icon: 'fa-solid fa-check',
+      color: inSeen ? theme.seen : theme.text,
+      bg: inSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)',
+      title: inSeen ? 'Remove from seen' : 'Mark as seen',
+      onClick: async () => {
+        if (inSeen) {
+          await removeFromSeen(movie.movieId);
+          onToast('Removed from seen', 'fa-solid fa-xmark', theme.danger);
+        } else {
+          await addToSeen(movie);
+          onToast('Marked as seen', 'fa-solid fa-check', theme.seen);
+        }
+      },
+    },
+    {
+      icon: inWatchlist ? 'fa-solid fa-check' : 'fa-solid fa-plus',
+      color: inWatchlist ? theme.accent : theme.text,
+      bg: inWatchlist ? 'rgba(254,178,0,0.75)' : 'rgba(20,18,18,0.82)',
+      title: inWatchlist ? 'Remove from queue' : 'Add to queue',
+      disabled: !inWatchlist && inSeen,
+      onClick: async () => {
+        if (inWatchlist) {
+          await removeFromWatchlist(movie.movieId);
+          onToast('Removed from queue', 'fa-solid fa-xmark', theme.danger);
+        } else {
+          await addToWatchlist(movie);
+          onToast('Added to queue', 'fa-solid fa-plus', theme.accent);
+        }
+      },
+    },
+  ];
+
+  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} actions={actions} />;
 }
 
-function CompareSection({ title, desc, movies }) {
+function CompareSection({ title, desc, movies, onShowDetail, onToast }) {
   return (
     <Section>
       <SectionHeader>
@@ -260,7 +169,7 @@ function CompareSection({ title, desc, movies }) {
       ) : (
         <Grid>
           {movies.map((m) => (
-            <CompareCard key={m.movieId} movie={m} />
+            <CompareCard key={m.movieId} movie={m} onShowDetail={onShowDetail} onToast={onToast} />
           ))}
         </Grid>
       )}
@@ -272,8 +181,13 @@ export default function Compare() {
   const { friendId } = useParams();
   const navigate = useNavigate();
   const { seen: mySeen, watchlist: myWatchlist } = useMovieLists();
-  const { friendProfile, friendSeen, friendWatchlist, loading } =
-    useFriendLists(friendId);
+  const { friendProfile, friendSeen, friendWatchlist, loading } = useFriendLists(friendId);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const handleShowDetail = useCallback((movie) => setSelectedMovie(movie), []);
+  const handleCloseDetail = useCallback(() => setSelectedMovie(null), []);
+  const handleToast = useCallback((message, icon, iconColor) => setToast({ message, icon, iconColor }), []);
 
   if (loading) return <Spinner>Loading comparison…</Spinner>;
 
@@ -286,44 +200,60 @@ export default function Compare() {
   const bothSeen = mySeen.filter((m) => friendSeenIds.has(m.movieId));
   const theySeenYouHavent = friendSeen.filter((m) => !mySeenIds.has(m.movieId));
 
-
   const friendName = friendProfile?.displayName || 'Friend';
 
   return (
     <Page>
-      <BackBtn onClick={() => navigate('/friends')}><i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends</BackBtn>
+      <AnimatePresence>
+        {selectedMovie && (
+          <MovieDetailModal movie={selectedMovie} onClose={handleCloseDetail} />
+        )}
+      </AnimatePresence>
+
+      <Toast
+        message={toast?.message}
+        icon={toast?.icon}
+        iconColor={toast?.iconColor}
+        onDone={() => setToast(null)}
+      />
+
+      <BackBtn onClick={() => navigate('/friends')}>
+        <i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends
+      </BackBtn>
 
       <TitleSection>
         <PageTitle>You & {friendName}</PageTitle>
-        <Subtitle>
-          Where your tastes overlap.
-        </Subtitle>
+        <Subtitle>Where your tastes overlap.</Subtitle>
       </TitleSection>
 
       <CompareSection
         title="Both Want to Watch"
         desc="Nothing on both queues yet."
         movies={bothWatchlist}
+        onShowDetail={handleShowDetail}
+        onToast={handleToast}
       />
-
       <CompareSection
         title={`${friendName} Wants to Watch`}
         desc={`${friendName} hasn't added anything to their queue yet.`}
         movies={friendWatchlist}
+        onShowDetail={handleShowDetail}
+        onToast={handleToast}
       />
-
       <CompareSection
         title="Both Have Seen"
         desc="No films seen by both yet."
         movies={bothSeen}
+        onShowDetail={handleShowDetail}
+        onToast={handleToast}
       />
-
       <CompareSection
         title={`${friendName} Has Seen`}
         desc={`Nothing ${friendName} has seen that you haven't.`}
         movies={theySeenYouHavent}
+        onShowDetail={handleShowDetail}
+        onToast={handleToast}
       />
-
     </Page>
   );
 }

@@ -3,9 +3,9 @@ import styled from 'styled-components';
 import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { useMovieLists } from '../contexts/MovieListContext';
-import { IMG_BASE } from '../api/tmdb';
 import EmptyState from '../components/EmptyState';
 import MovieDetailModal from '../components/MovieDetailModal';
+import PosterCard from '../components/PosterCard';
 import Toast from '../components/Toast';
 
 const Page = styled.div`
@@ -70,116 +70,33 @@ const Grid = styled.div`
   gap: 8px;
 `;
 
-const Card = styled.div`
-  background: ${theme.bgCard};
-  overflow: hidden;
-  border-radius: ${theme.radius};
-  position: relative;
-  cursor: pointer;
-  transition: background 0.1s;
-  &:hover {
-    background: ${theme.bgCardHover};
-  }
-`;
-
-const Poster = styled.img`
-  width: 100%;
-  aspect-ratio: 2/3;
-  object-fit: cover;
-  display: block;
-  border-radius: ${theme.radius};
-`;
-
-const NoPoster = styled.div`
-  width: 100%;
-  aspect-ratio: 2/3;
-  background: ${theme.bgInput};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${theme.textMuted};
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.04em;
-  padding: 12px;
-  text-align: center;
-  box-sizing: border-box;
-  border-radius: ${theme.radius};
-`;
-
-const FabRow = styled.div`
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  display: flex;
-  gap: 6px;
-`;
-
-const FabBtn = styled.button`
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: ${(p) => p.$bg || 'rgba(20,18,18,0.82)'};
-  color: ${(p) => p.$color || theme.text};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  font-size: 14px;
-  flex-shrink: 0;
-  transition: opacity 0.1s, transform 0.1s;
-  &:hover {
-    opacity: 0.8;
-    transform: scale(1.07);
-  }
-  &:active {
-    transform: scale(0.93);
-  }
-`;
-
 function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen, onShowDetail }) {
-  return (
-    <Card onClick={() => onShowDetail(movie)}>
-      {movie.posterPath ? (
-        <Poster src={`${IMG_BASE}${movie.posterPath}`} alt={movie.title} loading="lazy" />
-      ) : (
-        <NoPoster>{movie.title}</NoPoster>
-      )}
-      <FabRow>
-        {isQueue && (
-          <FabBtn
-            $color={isSeen ? theme.seen : theme.text}
-            $bg={isSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)'}
-            onClick={(e) => { e.stopPropagation(); onMarkSeen(movie); }}
-            title="Mark as seen"
-          >
-            <i className="fa-solid fa-check" />
-          </FabBtn>
-        )}
-        {!isQueue && (
-          <FabBtn
-            $color={theme.accent}
-            $bg="rgba(20,18,18,0.82)"
-            onClick={(e) => { e.stopPropagation(); onAddToQueue(movie); }}
-            title="Add to queue"
-          >
-            <i className="fa-solid fa-plus" />
-          </FabBtn>
-        )}
-        <FabBtn
-          $color={theme.danger}
-          $bg="rgba(20,18,18,0.82)"
-          onClick={(e) => { e.stopPropagation(); onRemove(movie.movieId); }}
-          title="Remove"
-        >
-          <i className="fa-solid fa-xmark" />
-        </FabBtn>
-      </FabRow>
-    </Card>
-  );
+  const actions = [
+    isQueue
+      ? {
+          icon: 'fa-solid fa-check',
+          color: isSeen ? theme.seen : theme.text,
+          bg: isSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)',
+          onClick: () => onMarkSeen(movie),
+          title: 'Mark as seen',
+        }
+      : {
+          icon: 'fa-solid fa-plus',
+          color: theme.accent,
+          bg: 'rgba(20,18,18,0.82)',
+          onClick: () => onAddToQueue(movie),
+          title: 'Add to queue',
+        },
+    {
+      icon: 'fa-solid fa-xmark',
+      color: theme.danger,
+      bg: 'rgba(20,18,18,0.82)',
+      onClick: () => onRemove(movie.movieId),
+      title: 'Remove',
+    },
+  ];
+
+  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} actions={actions} />;
 }
 
 export default function MyLists() {
