@@ -9,10 +9,10 @@ import MovieDetailModal from '../components/MovieDetailModal';
 import Toast from '../components/Toast';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
+  padding: ${theme.headerHeight} 8px 48px;
   max-width: 1200px;
   @media (min-width: 600px) {
-    padding-top: calc(${theme.headerHeight} + 48px);
+    padding-top: calc(${theme.headerHeight} + 16px);
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -25,7 +25,19 @@ const Page = styled.div`
 const TabRow = styled.div`
   display: flex;
   gap: 16px;
-  padding: 0 8px;
+  position: sticky;
+  top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top));
+  @media (min-width: 600px) {
+    top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) + 16px);
+  }
+  background: ${theme.bg};
+  z-index: 90;
+  margin: 0 -8px;
+  padding: 0 16px;
+  @media (min-width: 600px) {
+    margin: 0 -16px;
+    padding: 0 32px;
+  }
 `;
 
 const Tab = styled.button`

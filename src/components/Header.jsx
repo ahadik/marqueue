@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../theme';
@@ -15,6 +15,13 @@ const Nav = styled.header`
   @media (min-width: 600px) {
     padding-top: calc(env(safe-area-inset-top) + 16px);
   }
+`;
+
+const CollapsibleTop = styled.div`
+  overflow: hidden;
+  transition: max-height 0.22s ease;
+  max-height: 52px;
+  ${(p) => p.$collapsed && 'max-height: 0;'}
 `;
 
 const NavInner = styled.div`
@@ -100,6 +107,37 @@ const AvatarFallback = styled.div`
 export default function Header() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const bottomRowRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  const isListsPage = location.pathname === '/lists';
+
+  // Measure BottomRow height and expose it as a CSS custom property
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!bottomRowRef.current) return;
+      document.documentElement.style.setProperty(
+        '--header-nav-height',
+        `${bottomRowRef.current.offsetHeight}px`
+      );
+    };
+    measure();
+    document.fonts?.ready?.then?.(measure);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  // Collapse the top bar when scrolled on the lists page
+  useEffect(() => {
+    if (!isListsPage) {
+      setScrolled(false);
+      return;
+    }
+    const handle = () => setScrolled(window.scrollY > 4);
+    handle();
+    window.addEventListener('scroll', handle, { passive: true });
+    return () => window.removeEventListener('scroll', handle);
+  }, [isListsPage]);
 
   const navItems = [
     { to: '/', label: 'Discover' },
@@ -110,19 +148,21 @@ export default function Header() {
   return (
     <Nav>
       <NavInner>
-        <TopRow>
-          <Logo to="/">
-            Mar<span>queue</span>
-          </Logo>
-          {user?.photoURL ? (
-            <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
-          ) : (
-            <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
-              {user?.displayName?.[0]?.toUpperCase() || '?'}
-            </AvatarFallback>
-          )}
-        </TopRow>
-        <BottomRow>
+        <CollapsibleTop $collapsed={scrolled}>
+          <TopRow>
+            <Logo to="/">
+              Mar<span>queue</span>
+            </Logo>
+            {user?.photoURL ? (
+              <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
+            ) : (
+              <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
+                {user?.displayName?.[0]?.toUpperCase() || '?'}
+              </AvatarFallback>
+            )}
+          </TopRow>
+        </CollapsibleTop>
+        <BottomRow ref={bottomRowRef}>
           <NavLinks>
             {navItems.map(({ to, label }) => {
               const active =
