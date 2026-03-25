@@ -24,16 +24,21 @@ export function useFriendsWatchlists(userId) {
       try {
         const results = await Promise.all(
           friends.map(async (friend) => {
-            const snap = await getDocs(
-              collection(db, 'userMovies', friend.uid, 'watchlist')
-            );
+            const friendInfo = {
+              uid: friend.uid,
+              photoURL: friend.photoURL,
+              displayName: friend.displayName,
+            };
+            const [watchlistSnap, seenSnap] = await Promise.all([
+              getDocs(collection(db, 'userMovies', friend.uid, 'watchlist')),
+              getDocs(collection(db, 'userMovies', friend.uid, 'seen')),
+            ]);
             return {
-              friend: {
-                uid: friend.uid,
-                photoURL: friend.photoURL,
-                displayName: friend.displayName,
-              },
-              movies: snap.docs.map((d) => d.data()),
+              friend: friendInfo,
+              movies: [
+                ...watchlistSnap.docs.map((d) => d.data()),
+                ...seenSnap.docs.map((d) => d.data()),
+              ],
             };
           })
         );
@@ -47,7 +52,10 @@ export function useFriendsWatchlists(userId) {
             if (!movieMap.has(id)) {
               movieMap.set(id, { movie, friends: [] });
             }
-            movieMap.get(id).friends.push(friend);
+            const entry = movieMap.get(id);
+            if (!entry.friends.some((f) => f.uid === friend.uid)) {
+              entry.friends.push(friend);
+            }
           }
         }
 
