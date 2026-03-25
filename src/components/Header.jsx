@@ -19,7 +19,7 @@ const Nav = styled.header`
 
 const CollapsibleTop = styled.div`
   overflow: hidden;
-  transition: max-height 0.22s ease;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   max-height: 52px;
   ${(p) => p.$collapsed && 'max-height: 0;'}
 `;
