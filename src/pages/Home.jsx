@@ -83,7 +83,6 @@ const ClearBtn = styled.button`
 
 const SectionHeader = styled.div`
   padding: 0 8px;
-  margin-top: 8px;
 `;
 
 const SectionTitle = styled.h2`
@@ -663,7 +662,7 @@ export default function Home() {
       ) : (
         <>
           {(friendsLoading || moviesWithFriends.length > 0) && (
-            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <SectionHeader>
                 <SectionTitle>From Friends' Lists</SectionTitle>
               </SectionHeader>
@@ -722,7 +721,7 @@ export default function Home() {
             <MovieGrid movies={popular.slice(0, 3)} />
           )}
 
-          <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <SectionHeader>
               <SectionTitle>Explore by Genre</SectionTitle>
             </SectionHeader>
@@ -747,13 +746,13 @@ export default function Home() {
                 }
               </GenreScroll>
             </ScrollFadeWrap>
-          </>
+          </div>
 
           {!popularLoading && popular.length > 3 && (
             <MovieGrid movies={popular.slice(3, 6)} />
           )}
 
-          <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <SectionHeader>
               <SectionTitle>Browse by Studio</SectionTitle>
             </SectionHeader>
