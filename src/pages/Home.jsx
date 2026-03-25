@@ -712,14 +712,16 @@ export default function Home() {
             </div>
           )}
 
-          <SectionHeader>
-            <SectionTitle>Popular Now</SectionTitle>
-          </SectionHeader>
-          {popularLoading ? (
-            <SkeletonMovieCards count={3} />
-          ) : (
-            <MovieGrid movies={popular.slice(0, 3)} />
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <SectionHeader>
+              <SectionTitle>Popular Now</SectionTitle>
+            </SectionHeader>
+            {popularLoading ? (
+              <SkeletonMovieCards count={3} />
+            ) : (
+              <MovieGrid movies={popular.slice(0, 3)} />
+            )}
+          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <SectionHeader>
