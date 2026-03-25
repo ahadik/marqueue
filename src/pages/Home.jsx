@@ -662,6 +662,57 @@ export default function Home() {
         </>
       ) : (
         <>
+          {(friendsLoading || moviesWithFriends.length > 0) && (
+            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <SectionHeader>
+                <SectionTitle>From Friends' Lists</SectionTitle>
+              </SectionHeader>
+              <ScrollFadeWrap>
+              <FriendsScroll data-scroll>
+                {friendsLoading
+                  ? Array.from({ length: 5 }).map((_, i) => <SkeletonFriendTileBox key={i} />)
+                  : moviesWithFriends.slice(0, 10).map(({ movie, friends: movieFriends }) => (
+                    <FriendMovieTile
+                      key={movie.movieId}
+                      onClick={() => setSelectedFriendMovie(toTmdbShape(movie))}
+                    >
+                      <FriendMoviePoster>
+                        {movie.posterPath && (
+                          <img
+                            className="poster"
+                            src={`${IMG_BASE}${movie.posterPath}`}
+                            alt={movie.title}
+                            loading="lazy"
+                          />
+                        )}
+                        <FriendAvatarStack>
+                          {movieFriends.map((friend) =>
+                            friend.photoURL ? (
+                              <FriendAvatar
+                                key={friend.uid}
+                                src={friend.photoURL}
+                                alt={friend.displayName || ''}
+                                title={friend.displayName || ''}
+                              />
+                            ) : (
+                              <FriendAvatarFallback
+                                key={friend.uid}
+                                title={friend.displayName || ''}
+                              >
+                                {(friend.displayName || '?')[0].toUpperCase()}
+                              </FriendAvatarFallback>
+                            )
+                          )}
+                        </FriendAvatarStack>
+                      </FriendMoviePoster>
+                    </FriendMovieTile>
+                  ))
+                }
+              </FriendsScroll>
+              </ScrollFadeWrap>
+            </div>
+          )}
+
           <>
             <SectionHeader>
               <SectionTitle>Explore by Genre</SectionTitle>
@@ -723,57 +774,6 @@ export default function Home() {
 
           {!popularLoading && popular.length > 3 && (
             <MovieGrid movies={popular.slice(3, 6)} />
-          )}
-
-          {(friendsLoading || moviesWithFriends.length > 0) && (
-            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <SectionHeader>
-                <SectionTitle>From Friends' Lists</SectionTitle>
-              </SectionHeader>
-              <ScrollFadeWrap>
-              <FriendsScroll data-scroll>
-                {friendsLoading
-                  ? Array.from({ length: 5 }).map((_, i) => <SkeletonFriendTileBox key={i} />)
-                  : moviesWithFriends.map(({ movie, friends: movieFriends }) => (
-                    <FriendMovieTile
-                      key={movie.movieId}
-                      onClick={() => setSelectedFriendMovie(toTmdbShape(movie))}
-                    >
-                      <FriendMoviePoster>
-                        {movie.posterPath && (
-                          <img
-                            className="poster"
-                            src={`${IMG_BASE}${movie.posterPath}`}
-                            alt={movie.title}
-                            loading="lazy"
-                          />
-                        )}
-                        <FriendAvatarStack>
-                          {movieFriends.map((friend) =>
-                            friend.photoURL ? (
-                              <FriendAvatar
-                                key={friend.uid}
-                                src={friend.photoURL}
-                                alt={friend.displayName || ''}
-                                title={friend.displayName || ''}
-                              />
-                            ) : (
-                              <FriendAvatarFallback
-                                key={friend.uid}
-                                title={friend.displayName || ''}
-                              >
-                                {(friend.displayName || '?')[0].toUpperCase()}
-                              </FriendAvatarFallback>
-                            )
-                          )}
-                        </FriendAvatarStack>
-                      </FriendMoviePoster>
-                    </FriendMovieTile>
-                  ))
-                }
-              </FriendsScroll>
-              </ScrollFadeWrap>
-            </div>
           )}
 
           {!popularLoading && popular.length > 6 && (
