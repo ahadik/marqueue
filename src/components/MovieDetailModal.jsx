@@ -359,6 +359,14 @@ export default function MovieDetailModal({ movie, onClose }) {
     return () => { cancelled = true; };
   }, [formatted.movieId]);
 
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   useLayoutEffect(() => {
     const scrollY = window.scrollY;
     const prevOverflow = document.body.style.overflow;
