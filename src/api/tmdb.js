@@ -134,6 +134,9 @@ export async function getMoviesByStudio(companyId, page = 1) {
 }
 
 export function formatMovie(movie) {
+  // Already in app format (stored in user lists)
+  if (movie.movieId) return movie;
+
   const genres = (movie.genres?.map((g) => g.name)) ||
     (movie.genre_ids?.map((id) => GENRE_MAP[id]).filter(Boolean)) ||
     [];
