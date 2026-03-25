@@ -520,6 +520,12 @@ export default function Home() {
             placeholder="Search for a film"
             value={query}
             onChange={(e) => handleSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                handleSearch('');
+                e.target.blur();
+              }
+            }}
           />
           {query && (
             <ClearBtn onClick={() => handleSearch('')}><i className="fa-solid fa-xmark" /></ClearBtn>
