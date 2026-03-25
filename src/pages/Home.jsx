@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { searchMovies, getPopularMovies, getGenresWithPosters, getStudiosWithLogos, IMG_BASE, LOGO_BASE } from '../api/tmdb';
@@ -97,15 +97,119 @@ const SectionTitle = styled.h2`
   padding-bottom: 0;
 `;
 
-const Spinner = styled.div`
-  font-size: 12px;
-  font-family: ${theme.font};
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  padding: 48px;
-  color: ${theme.textMuted};
+const shimmer = keyframes`
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 `;
+
+const SkeletonBase = styled.div`
+  background: linear-gradient(
+    90deg,
+    ${theme.bgCard} 0%,
+    rgba(255,242,212,0.06) 50%,
+    ${theme.bgCard} 100%
+  );
+  background-size: 200% 100%;
+  animation: ${shimmer} 1.8s ease-in-out infinite;
+  border-radius: ${theme.radius};
+`;
+
+const SkeletonCard = styled.div`
+  background: ${theme.bgCard};
+  display: flex;
+  flex-direction: row;
+  border-radius: ${theme.radiusCard};
+  padding: 8px;
+  gap: 8px;
+  align-items: flex-start;
+  height: 265px;
+  overflow: hidden;
+`;
+
+const SkeletonPoster = styled(SkeletonBase)`
+  width: 166px;
+  height: 249px;
+  flex-shrink: 0;
+`;
+
+const SkeletonInfo = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  padding: 8px;
+`;
+
+const SkeletonInfoTop = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+`;
+
+const SkeletonLine = styled(SkeletonBase)`
+  height: ${p => p.$h || 16}px;
+  width: ${p => p.$w || '100%'};
+  border-radius: 6px;
+`;
+
+const SkeletonActionsRow = styled.div`
+  display: flex;
+  gap: 8px;
+`;
+
+const SkeletonGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+`;
+
+const SkeletonGenreTileBox = styled(SkeletonBase)`
+  flex-shrink: 0;
+  width: 108px;
+  height: 151px;
+`;
+
+const SkeletonStudioTileBox = styled(SkeletonBase)`
+  flex-shrink: 0;
+  width: 164px;
+  height: 80px;
+`;
+
+const SkeletonFriendTileBox = styled(SkeletonBase)`
+  flex-shrink: 0;
+  width: 108px;
+  height: 151px;
+`;
+
+function SkeletonMovieCards({ count = 3 }) {
+  return (
+    <SkeletonGrid>
+      {Array.from({ length: count }).map((_, i) => (
+        <SkeletonCard key={i}>
+          <SkeletonPoster />
+          <SkeletonInfo>
+            <SkeletonInfoTop>
+              <SkeletonLine $h={28} $w="85%" />
+              <SkeletonLine $h={24} $w="55%" />
+              <SkeletonLine $h={14} $w="40%" />
+            </SkeletonInfoTop>
+            <SkeletonActionsRow>
+              <SkeletonLine $h={38} $w="50%" />
+              <SkeletonLine $h={38} $w="50%" />
+            </SkeletonActionsRow>
+          </SkeletonInfo>
+        </SkeletonCard>
+      ))}
+    </SkeletonGrid>
+  );
+}
 
 const ScrollFadeWrapOuter = styled.div`
   position: relative;
@@ -455,16 +559,19 @@ export default function Home() {
   const [studios, setStudios] = useState([]);
   const [loading, setLoading] = useState(false);
   const [popularLoading, setPopularLoading] = useState(true);
+  const [genresLoading, setGenresLoading] = useState(true);
+  const [studiosLoading, setStudiosLoading] = useState(true);
   const [selectedFriendMovie, setSelectedFriendMovie] = useState(null);
-  const { moviesWithFriends } = useFriendsWatchlists(user?.uid);
+  const { moviesWithFriends, loading: friendsLoading } = useFriendsWatchlists(user?.uid);
 
   useEffect(() => {
     getPopularMovies()
       .then(setPopular)
       .finally(() => setPopularLoading(false));
-    getGenresWithPosters().then(setGenres);
+    getGenresWithPosters().then((data) => { setGenres(data); setGenresLoading(false); });
     getStudiosWithLogos().then(async (list) => {
       setStudios(list.map(s => ({ ...s, bgColor: STUDIO_COLORS[s.id] || '#1c2a3a', isColored: false, lightBg: LIGHT_BG_STUDIOS.has(s.id) })));
+      setStudiosLoading(false);
       const colorResults = await Promise.all(
         list.map(s => s.logoPath ? analyzeLogoColor(`${LOGO_BASE}${s.logoPath}`) : Promise.resolve(false))
       );
@@ -546,7 +653,7 @@ export default function Home() {
       {showSearch ? (
         <>
           {loading ? (
-            <Spinner>Searching…</Spinner>
+            <SkeletonMovieCards count={3} />
           ) : results.length > 0 ? (
             <MovieGrid movies={results} />
           ) : (
@@ -555,110 +662,115 @@ export default function Home() {
         </>
       ) : (
         <>
-          {genres.length > 0 && (
-            <>
-              <SectionHeader>
-                <SectionTitle>Explore by Genre</SectionTitle>
-              </SectionHeader>
-              <ScrollFadeWrap>
+          <>
+            <SectionHeader>
+              <SectionTitle>Explore by Genre</SectionTitle>
+            </SectionHeader>
+            <ScrollFadeWrap>
               <GenreScroll data-scroll>
-                {genres.map((g) => (
-                  <GenreTile key={g.id} onClick={() => navigate(`/genre/${g.id}`)}>
-                    <GenrePoster>
-                      {g.posterPath && (
-                        <img
-                          src={`${IMG_BASE}${g.posterPath}`}
-                          alt={g.representativeTitle || g.name}
-                          loading="lazy"
-                        />
-                      )}
-                    </GenrePoster>
-                    <GenreLabel>{g.name === 'Documentary' ? 'Docs' : g.name}</GenreLabel>
-                  </GenreTile>
-                ))}
+                {genresLoading
+                  ? Array.from({ length: 8 }).map((_, i) => <SkeletonGenreTileBox key={i} />)
+                  : genres.map((g) => (
+                    <GenreTile key={g.id} onClick={() => navigate(`/genre/${g.id}`)}>
+                      <GenrePoster>
+                        {g.posterPath && (
+                          <img
+                            src={`${IMG_BASE}${g.posterPath}`}
+                            alt={g.representativeTitle || g.name}
+                            loading="lazy"
+                          />
+                        )}
+                      </GenrePoster>
+                      <GenreLabel>{g.name === 'Documentary' ? 'Docs' : g.name}</GenreLabel>
+                    </GenreTile>
+                  ))
+                }
               </GenreScroll>
-              </ScrollFadeWrap>
-            </>
-          )}
+            </ScrollFadeWrap>
+          </>
 
           <SectionHeader>
             <SectionTitle>Popular Now</SectionTitle>
           </SectionHeader>
           {popularLoading ? (
-            <Spinner>Loading…</Spinner>
+            <SkeletonMovieCards count={3} />
           ) : (
             <MovieGrid movies={popular.slice(0, 3)} />
           )}
 
-          {studios.length > 0 && (
-            <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <SectionHeader>
-                <SectionTitle>Browse by Studio</SectionTitle>
-              </SectionHeader>
-              <ScrollFadeWrap>
+          <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <SectionHeader>
+              <SectionTitle>Browse by Studio</SectionTitle>
+            </SectionHeader>
+            <ScrollFadeWrap>
               <StudioScroll data-scroll>
-                {studios.map((s) => (
-                  <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
-                    <StudioLogo $bgColor={s.bgColor} $useOriginal={[174, 420, 3287, 108222, 2739].includes(s.id)}>
-                      {s.logoPath
-                        ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
-                        : <StudioLogoText>{s.name}</StudioLogoText>
-                      }
-                    </StudioLogo>
-                  </StudioTile>
-                ))}
+                {studiosLoading
+                  ? Array.from({ length: 6 }).map((_, i) => <SkeletonStudioTileBox key={i} />)
+                  : studios.map((s) => (
+                    <StudioTile key={s.id} onClick={() => navigate(`/studio/${s.id}`)}>
+                      <StudioLogo $bgColor={s.bgColor} $useOriginal={[174, 420, 3287, 108222, 2739].includes(s.id)}>
+                        {s.logoPath
+                          ? <img src={`${LOGO_BASE}${s.logoPath}`} alt={s.name} loading="lazy" />
+                          : <StudioLogoText>{s.name}</StudioLogoText>
+                        }
+                      </StudioLogo>
+                    </StudioTile>
+                  ))
+                }
               </StudioScroll>
-              </ScrollFadeWrap>
-            </div>
-          )}
+            </ScrollFadeWrap>
+          </div>
 
           {!popularLoading && popular.length > 3 && (
             <MovieGrid movies={popular.slice(3, 6)} />
           )}
 
-          {moviesWithFriends.length > 0 && (
+          {(friendsLoading || moviesWithFriends.length > 0) && (
             <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <SectionHeader>
                 <SectionTitle>From Friends' Lists</SectionTitle>
               </SectionHeader>
               <ScrollFadeWrap>
               <FriendsScroll data-scroll>
-                {moviesWithFriends.map(({ movie, friends: movieFriends }) => (
-                  <FriendMovieTile
-                    key={movie.movieId}
-                    onClick={() => setSelectedFriendMovie(toTmdbShape(movie))}
-                  >
-                    <FriendMoviePoster>
-                      {movie.posterPath && (
-                        <img
-                          className="poster"
-                          src={`${IMG_BASE}${movie.posterPath}`}
-                          alt={movie.title}
-                          loading="lazy"
-                        />
-                      )}
-                      <FriendAvatarStack>
-                        {movieFriends.map((friend) =>
-                          friend.photoURL ? (
-                            <FriendAvatar
-                              key={friend.uid}
-                              src={friend.photoURL}
-                              alt={friend.displayName || ''}
-                              title={friend.displayName || ''}
-                            />
-                          ) : (
-                            <FriendAvatarFallback
-                              key={friend.uid}
-                              title={friend.displayName || ''}
-                            >
-                              {(friend.displayName || '?')[0].toUpperCase()}
-                            </FriendAvatarFallback>
-                          )
+                {friendsLoading
+                  ? Array.from({ length: 5 }).map((_, i) => <SkeletonFriendTileBox key={i} />)
+                  : moviesWithFriends.map(({ movie, friends: movieFriends }) => (
+                    <FriendMovieTile
+                      key={movie.movieId}
+                      onClick={() => setSelectedFriendMovie(toTmdbShape(movie))}
+                    >
+                      <FriendMoviePoster>
+                        {movie.posterPath && (
+                          <img
+                            className="poster"
+                            src={`${IMG_BASE}${movie.posterPath}`}
+                            alt={movie.title}
+                            loading="lazy"
+                          />
                         )}
-                      </FriendAvatarStack>
-                    </FriendMoviePoster>
-                  </FriendMovieTile>
-                ))}
+                        <FriendAvatarStack>
+                          {movieFriends.map((friend) =>
+                            friend.photoURL ? (
+                              <FriendAvatar
+                                key={friend.uid}
+                                src={friend.photoURL}
+                                alt={friend.displayName || ''}
+                                title={friend.displayName || ''}
+                              />
+                            ) : (
+                              <FriendAvatarFallback
+                                key={friend.uid}
+                                title={friend.displayName || ''}
+                              >
+                                {(friend.displayName || '?')[0].toUpperCase()}
+                              </FriendAvatarFallback>
+                            )
+                          )}
+                        </FriendAvatarStack>
+                      </FriendMoviePoster>
+                    </FriendMovieTile>
+                  ))
+                }
               </FriendsScroll>
               </ScrollFadeWrap>
             </div>
