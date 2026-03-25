@@ -5,6 +5,7 @@ import { motion, animate, useDragControls, useMotionValue, useTransform } from '
 import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
+import { useFriendSignals } from '../contexts/FriendSignalsContext';
 
 const Overlay = styled(motion.div)`
   position: fixed;
@@ -223,6 +224,80 @@ const ActionBtn = styled.button`
   &:disabled { opacity: 0.35; cursor: default; }
 `;
 
+const FriendSignalsSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+`;
+
+const SignalRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const SignalAvatarRow = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+`;
+
+const SignalAvatar = styled.img`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  &:not(:first-child) {
+    margin-left: -6px;
+  }
+`;
+
+const SignalAvatarFallback = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  background: ${theme.bgInput};
+  color: ${theme.text};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: ${theme.font};
+  font-weight: 500;
+  flex-shrink: 0;
+  &:not(:first-child) {
+    margin-left: -6px;
+  }
+`;
+
+const SignalOverflow = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid ${theme.bgCard};
+  background: ${theme.bgInput};
+  color: ${theme.textMuted};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: ${theme.font};
+  flex-shrink: 0;
+  margin-left: -6px;
+`;
+
+const SignalLabel = styled.span`
+  font-family: ${theme.font};
+  font-size: 13px;
+  color: ${theme.textMuted};
+  line-height: 1.3;
+`;
+
 const Skeleton = styled.div`
   background: linear-gradient(90deg, ${theme.bgInput} 25%, rgba(255,242,212,0.05) 50%, ${theme.bgInput} 75%);
   background-size: 200% 100%;
@@ -231,11 +306,40 @@ const Skeleton = styled.div`
   width: ${(p) => p.$w || '100%'};
 `;
 
+function formatFriendNames(friends, verb) {
+  const names = friends.map((f) => (f.displayName || 'Someone').split(' ')[0]);
+  if (names.length === 1) return `${names[0]} ${verb}`;
+  if (names.length === 2) return `${names[0]} & ${names[1]} ${verb}`;
+  if (names.length === 3) return `${names[0]}, ${names[1]} & ${names[2]} ${verb}`;
+  const shown = names.slice(0, 2);
+  return `${shown.join(', ')} +${names.length - 2} ${verb}`;
+}
+
+function DetailFriendAvatars({ friends }) {
+  const visible = friends.slice(0, 3);
+  const overflow = friends.length - 3;
+  return (
+    <SignalAvatarRow>
+      {visible.map((f) =>
+        f.photoURL ? (
+          <SignalAvatar key={f.uid} src={f.photoURL} alt={f.displayName || ''} />
+        ) : (
+          <SignalAvatarFallback key={f.uid}>
+            {(f.displayName || '?')[0].toUpperCase()}
+          </SignalAvatarFallback>
+        )
+      )}
+      {overflow > 0 && <SignalOverflow>+{overflow}</SignalOverflow>}
+    </SignalAvatarRow>
+  );
+}
+
 export default function MovieDetailModal({ movie, onClose }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
     useMovieLists();
+  const { signalMap } = useFriendSignals();
   const [actionLoading, setActionLoading] = useState(false);
 
   const dragControls = useDragControls();
@@ -294,6 +398,10 @@ export default function MovieDetailModal({ movie, onClose }) {
   const director = details?.credits?.crew?.find((c) => c.job === 'Director')?.name;
   const cast = details?.credits?.cast?.slice(0, 7).map((c) => c.name) || [];
   const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
+
+  const signals = signalMap.get(String(formatted.movieId));
+  const wantToWatch = signals?.wantToWatch || [];
+  const haveSeen = signals?.haveSeen || [];
 
   return createPortal(
     <Overlay>
@@ -392,6 +500,27 @@ export default function MovieDetailModal({ movie, onClose }) {
                 ))}
               </CastList>
             </Section>
+          )}
+
+          {(wantToWatch.length > 0 || haveSeen.length > 0) && (
+            <FriendSignalsSection>
+              {wantToWatch.length > 0 && (
+                <SignalRow>
+                  <DetailFriendAvatars friends={wantToWatch} />
+                  <SignalLabel>
+                    {formatFriendNames(wantToWatch, wantToWatch.length === 1 ? 'wants to watch' : 'want to watch')}
+                  </SignalLabel>
+                </SignalRow>
+              )}
+              {haveSeen.length > 0 && (
+                <SignalRow>
+                  <DetailFriendAvatars friends={haveSeen} />
+                  <SignalLabel>
+                    {formatFriendNames(haveSeen, haveSeen.length === 1 ? 'has seen' : 'have seen')}
+                  </SignalLabel>
+                </SignalRow>
+              )}
+            </FriendSignalsSection>
           )}
         </Body>
 
