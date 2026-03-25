@@ -9,10 +9,10 @@ import MovieDetailModal from '../components/MovieDetailModal';
 import Toast from '../components/Toast';
 
 const Page = styled.div`
-  padding: ${theme.headerHeight} 8px 48px;
+  padding: calc(${theme.headerHeight} + 20px) 8px 48px;
   max-width: 1200px;
   @media (min-width: 600px) {
-    padding-top: calc(${theme.headerHeight} + 16px);
+    padding-top: calc(${theme.headerHeight} + 36px);
     padding-left: 16px;
     padding-right: 16px;
   }
