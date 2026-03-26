@@ -454,6 +454,7 @@ const FriendAvatarStack = styled.div`
   right: 6px;
   display: flex;
   flex-direction: row;
+  z-index: 1;
 `;
 
 const FriendAvatar = styled.img`
