@@ -436,6 +436,16 @@ const FriendMoviePoster = styled.div`
     object-fit: cover;
     display: block;
   }
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+    pointer-events: none;
+  }
 `;
 
 const FriendAvatarStack = styled.div`
