@@ -8,10 +8,10 @@ import MovieDetailModal from '../components/MovieDetailModal';
 import PosterCard from '../components/PosterCard';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 20px) 8px 48px;
+  padding: calc(${theme.headerHeight} + 16px) 8px 48px;
   max-width: 1200px;
   @media (min-width: 600px) {
-    padding-top: calc(${theme.headerHeight} + 36px);
+    padding-top: calc(${theme.headerHeight} + 32px);
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -26,9 +26,9 @@ const TabRow = styled.div`
   gap: 16px;
   align-items: center;
   position: sticky;
-  top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top));
+  top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) - 1px);
   @media (min-width: 600px) {
-    top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) + 16px);
+    top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) + 16px - 1px);
   }
   background: ${theme.bg};
   z-index: 90;
@@ -36,7 +36,7 @@ const TabRow = styled.div`
   padding: 0 16px;
   @media (min-width: 600px) {
     margin: 0 -16px;
-    padding: 0 32px;
+    padding: 0 24px;
   }
 `;
 
@@ -74,8 +74,8 @@ const GridToggleBtn = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
   border-radius: 50%;
   transition: color 0.1s, background 0.1s;
@@ -83,12 +83,21 @@ const GridToggleBtn = styled.button`
     color: ${theme.text};
     background: ${theme.bgCardHover};
   }
+  @media (min-width: 600px) {
+    display: none;
+  }
 `;
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: ${(p) => p.$cols === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)'};
   gap: 8px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 `;
 
 function ListCard({ movie, onShowDetail }) {
@@ -99,7 +108,10 @@ export default function MyLists() {
   const [tab, setTab] = useState('watchlist');
   const { seen, watchlist } = useMovieLists();
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const [cols, setCols] = useState(2);
+  const [cols, setCols] = useState(() => {
+    const saved = sessionStorage.getItem('myListsCols');
+    return saved === '3' ? 3 : 2;
+  });
 
   const movies = tab === 'seen' ? seen : watchlist;
 
@@ -123,8 +135,8 @@ export default function MyLists() {
           Seen
           <Count>{seen.length}</Count>
         </Tab>
-        <GridToggleBtn onClick={() => setCols((c) => c === 2 ? 3 : 2)} title="Toggle grid size">
-          <i className={cols === 2 ? 'fa-solid fa-th' : 'fa-solid fa-th-large'} />
+        <GridToggleBtn onClick={() => setCols((c) => { const next = c === 2 ? 3 : 2; sessionStorage.setItem('myListsCols', next); return next; })} title="Toggle grid size">
+          <i className={cols === 2 ? 'fa-solid fa-table-cells' : 'fa-solid fa-table-cells-large'} />
         </GridToggleBtn>
       </TabRow>
 
