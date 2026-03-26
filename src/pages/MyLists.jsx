@@ -74,8 +74,9 @@ const GridToggleBtn = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: stretch;
-  aspect-ratio: 1 / 1;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   transition: color 0.1s, background 0.1s;
   &:hover {
