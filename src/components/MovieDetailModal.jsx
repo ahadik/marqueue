@@ -40,7 +40,8 @@ const ScrollWrap = styled.div`
   position: relative;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   &::after {
     content: '';
     position: absolute;
@@ -55,7 +56,7 @@ const ScrollWrap = styled.div`
 `;
 
 const ScrollContent = styled.div`
-  height: 100%;
+  flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
 `;
