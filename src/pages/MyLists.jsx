@@ -24,6 +24,7 @@ const Page = styled.div`
 const TabRow = styled.div`
   display: flex;
   gap: 16px;
+  align-items: center;
   position: sticky;
   top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top));
   @media (min-width: 600px) {
@@ -63,9 +64,25 @@ const Count = styled.span`
   margin-left: 6px;
 `;
 
+const GridToggleBtn = styled.button`
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: ${theme.textDimmed};
+  font-size: 16px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.1s;
+  &:hover {
+    color: ${theme.text};
+  }
+`;
+
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: ${(p) => p.$cols === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)'};
   gap: 8px;
 `;
 
@@ -77,6 +94,7 @@ export default function MyLists() {
   const [tab, setTab] = useState('watchlist');
   const { seen, watchlist } = useMovieLists();
   const [selectedMovie, setSelectedMovie] = useState(null);
+  const [cols, setCols] = useState(2);
 
   const movies = tab === 'seen' ? seen : watchlist;
 
@@ -100,6 +118,9 @@ export default function MyLists() {
           Seen
           <Count>{seen.length}</Count>
         </Tab>
+        <GridToggleBtn onClick={() => setCols((c) => c === 2 ? 3 : 2)} title="Toggle grid size">
+          <i className={cols === 2 ? 'fa-solid fa-th' : 'fa-solid fa-th-large'} />
+        </GridToggleBtn>
       </TabRow>
 
       {movies.length === 0 ? (
@@ -112,7 +133,7 @@ export default function MyLists() {
           }
         />
       ) : (
-        <Grid>
+        <Grid $cols={cols}>
           {movies.map((movie) => (
             <ListCard
               key={movie.movieId}
