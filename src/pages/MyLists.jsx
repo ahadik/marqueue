@@ -66,17 +66,21 @@ const Count = styled.span`
 
 const GridToggleBtn = styled.button`
   margin-left: auto;
-  background: none;
+  background: ${theme.bgCard};
   border: none;
   cursor: pointer;
   color: ${theme.textDimmed};
-  font-size: 16px;
-  padding: 4px;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  transition: color 0.1s;
+  justify-content: center;
+  align-self: stretch;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transition: color 0.1s, background 0.1s;
   &:hover {
     color: ${theme.text};
+    background: ${theme.bgCardHover};
   }
 `;
 
