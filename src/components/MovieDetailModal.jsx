@@ -499,27 +499,6 @@ export default function MovieDetailModal({ movie, onClose }) {
         </PosterRow>
 
         <Body>
-          {loading ? (
-            <>
-              <Skeleton $h="13px" />
-              <Skeleton $h="13px" $w="85%" />
-              <Skeleton $h="13px" $w="60%" />
-            </>
-          ) : formatted.overview ? (
-            <Overview>{formatted.overview}</Overview>
-          ) : null}
-
-          {!loading && cast.length > 0 && (
-            <Section>
-              <SectionLabel>Top Billed Cast</SectionLabel>
-              <CastList>
-                {cast.map((name) => (
-                  <CastChip key={name}>{name}</CastChip>
-                ))}
-              </CastList>
-            </Section>
-          )}
-
           {(wantToWatch.length > 0 || haveSeen.length > 0) && (
             <FriendSignalsSection>
               {wantToWatch.length > 0 && (
@@ -539,6 +518,27 @@ export default function MovieDetailModal({ movie, onClose }) {
                 </SignalRow>
               )}
             </FriendSignalsSection>
+          )}
+
+          {loading ? (
+            <>
+              <Skeleton $h="13px" />
+              <Skeleton $h="13px" $w="85%" />
+              <Skeleton $h="13px" $w="60%" />
+            </>
+          ) : formatted.overview ? (
+            <Overview>{formatted.overview}</Overview>
+          ) : null}
+
+          {!loading && cast.length > 0 && (
+            <Section>
+              <SectionLabel>Top Billed Cast</SectionLabel>
+              <CastList>
+                {cast.map((name) => (
+                  <CastChip key={name}>{name}</CastChip>
+                ))}
+              </CastList>
+            </Section>
           )}
         </Body>
         </ScrollContent>
