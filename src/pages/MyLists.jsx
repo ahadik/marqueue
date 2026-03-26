@@ -6,7 +6,6 @@ import { useMovieLists } from '../contexts/MovieListContext';
 import EmptyState from '../components/EmptyState';
 import MovieDetailModal from '../components/MovieDetailModal';
 import PosterCard from '../components/PosterCard';
-import Toast from '../components/Toast';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 20px) 8px 48px;
@@ -70,65 +69,16 @@ const Grid = styled.div`
   gap: 8px;
 `;
 
-function ListCard({ movie, onRemove, onMarkSeen, onAddToQueue, isQueue, isSeen, onShowDetail }) {
-  const actions = [
-    isQueue
-      ? {
-          icon: 'fa-solid fa-check',
-          color: isSeen ? theme.seen : theme.text,
-          bg: isSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)',
-          onClick: () => onMarkSeen(movie),
-          title: 'Mark as seen',
-        }
-      : {
-          icon: 'fa-solid fa-plus',
-          color: theme.accent,
-          bg: 'rgba(20,18,18,0.82)',
-          onClick: () => onAddToQueue(movie),
-          title: 'Add to queue',
-        },
-    {
-      icon: 'fa-solid fa-xmark',
-      color: theme.danger,
-      bg: 'rgba(20,18,18,0.82)',
-      onClick: () => onRemove(movie.movieId),
-      title: 'Remove',
-    },
-  ];
-
-  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} actions={actions} />;
+function ListCard({ movie, onShowDetail }) {
+  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} />;
 }
 
 export default function MyLists() {
   const [tab, setTab] = useState('watchlist');
-  const { seen, watchlist, removeFromSeen, removeFromWatchlist, addToSeen, addToWatchlist, isInSeen } = useMovieLists();
+  const { seen, watchlist } = useMovieLists();
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const [toast, setToast] = useState(null);
 
   const movies = tab === 'seen' ? seen : watchlist;
-  const onRemove = tab === 'seen' ? removeFromSeen : removeFromWatchlist;
-  const isQueue = tab === 'watchlist';
-
-  function showToast(message, icon, iconColor) {
-    setToast({ message, icon, iconColor });
-  }
-
-  async function handleMarkSeen(movie) {
-    await addToSeen(movie);
-    await removeFromWatchlist(movie.movieId);
-    showToast('Marked as seen', 'fa-solid fa-check', theme.seen);
-  }
-
-  async function handleAddToQueue(movie) {
-    await addToWatchlist(movie);
-    await removeFromSeen(movie.movieId);
-    showToast('Added to queue', 'fa-solid fa-plus', theme.accent);
-  }
-
-  async function handleRemove(movieId) {
-    await onRemove(movieId);
-    showToast('Removed', 'fa-solid fa-xmark', theme.danger);
-  }
 
   const handleShowDetail = useCallback((movie) => setSelectedMovie(movie), []);
   const handleCloseDetail = useCallback(() => setSelectedMovie(null), []);
@@ -140,13 +90,6 @@ export default function MyLists() {
           <MovieDetailModal movie={selectedMovie} onClose={handleCloseDetail} />
         )}
       </AnimatePresence>
-
-      <Toast
-        message={toast?.message}
-        icon={toast?.icon}
-        iconColor={toast?.iconColor}
-        onDone={() => setToast(null)}
-      />
 
       <TabRow>
         <Tab $active={tab === 'watchlist'} onClick={() => setTab('watchlist')}>
@@ -174,11 +117,6 @@ export default function MyLists() {
             <ListCard
               key={movie.movieId}
               movie={movie}
-              onRemove={handleRemove}
-              onMarkSeen={handleMarkSeen}
-              onAddToQueue={handleAddToQueue}
-              isQueue={isQueue}
-              isSeen={isInSeen(movie.movieId)}
               onShowDetail={handleShowDetail}
             />
           ))}

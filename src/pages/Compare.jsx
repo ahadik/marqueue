@@ -8,7 +8,6 @@ import { useFriendLists } from '../hooks/useFriendLists';
 import EmptyState from '../components/EmptyState';
 import MovieDetailModal from '../components/MovieDetailModal';
 import PosterCard from '../components/PosterCard';
-import Toast from '../components/Toast';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
@@ -114,49 +113,11 @@ const Spinner = styled.div`
   color: ${theme.textMuted};
 `;
 
-function CompareCard({ movie, onShowDetail, onToast }) {
-  const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } = useMovieLists();
-  const inSeen = isInSeen(movie.movieId);
-  const inWatchlist = isInWatchlist(movie.movieId);
-
-  const actions = [
-    {
-      icon: 'fa-solid fa-check',
-      color: inSeen ? theme.seen : theme.text,
-      bg: inSeen ? 'rgba(58,158,104,0.75)' : 'rgba(20,18,18,0.82)',
-      title: inSeen ? 'Remove from seen' : 'Mark as seen',
-      onClick: async () => {
-        if (inSeen) {
-          await removeFromSeen(movie.movieId);
-          onToast('Removed from seen', 'fa-solid fa-xmark', theme.danger);
-        } else {
-          await addToSeen(movie);
-          onToast('Marked as seen', 'fa-solid fa-check', theme.seen);
-        }
-      },
-    },
-    {
-      icon: inWatchlist ? 'fa-solid fa-check' : 'fa-solid fa-plus',
-      color: inWatchlist ? theme.accent : theme.text,
-      bg: inWatchlist ? 'rgba(254,178,0,0.75)' : 'rgba(20,18,18,0.82)',
-      title: inWatchlist ? 'Remove from queue' : 'Add to queue',
-      disabled: !inWatchlist && inSeen,
-      onClick: async () => {
-        if (inWatchlist) {
-          await removeFromWatchlist(movie.movieId);
-          onToast('Removed from queue', 'fa-solid fa-xmark', theme.danger);
-        } else {
-          await addToWatchlist(movie);
-          onToast('Added to queue', 'fa-solid fa-plus', theme.accent);
-        }
-      },
-    },
-  ];
-
-  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} actions={actions} />;
+function CompareCard({ movie, onShowDetail }) {
+  return <PosterCard movie={movie} onClick={() => onShowDetail(movie)} />;
 }
 
-function CompareSection({ title, desc, movies, onShowDetail, onToast }) {
+function CompareSection({ title, desc, movies, onShowDetail }) {
   return (
     <Section>
       <SectionHeader>
@@ -169,7 +130,7 @@ function CompareSection({ title, desc, movies, onShowDetail, onToast }) {
       ) : (
         <Grid>
           {movies.map((m) => (
-            <CompareCard key={m.movieId} movie={m} onShowDetail={onShowDetail} onToast={onToast} />
+            <CompareCard key={m.movieId} movie={m} onShowDetail={onShowDetail} />
           ))}
         </Grid>
       )}
@@ -183,11 +144,9 @@ export default function Compare() {
   const { seen: mySeen, watchlist: myWatchlist } = useMovieLists();
   const { friendProfile, friendSeen, friendWatchlist, loading } = useFriendLists(friendId);
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const [toast, setToast] = useState(null);
 
   const handleShowDetail = useCallback((movie) => setSelectedMovie(movie), []);
   const handleCloseDetail = useCallback(() => setSelectedMovie(null), []);
-  const handleToast = useCallback((message, icon, iconColor) => setToast({ message, icon, iconColor }), []);
 
   if (loading) return <Spinner>Loading comparison…</Spinner>;
 
@@ -210,13 +169,6 @@ export default function Compare() {
         )}
       </AnimatePresence>
 
-      <Toast
-        message={toast?.message}
-        icon={toast?.icon}
-        iconColor={toast?.iconColor}
-        onDone={() => setToast(null)}
-      />
-
       <BackBtn onClick={() => navigate('/friends')}>
         <i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends
       </BackBtn>
@@ -231,28 +183,24 @@ export default function Compare() {
         desc="Nothing on both queues yet."
         movies={bothWatchlist}
         onShowDetail={handleShowDetail}
-        onToast={handleToast}
       />
       <CompareSection
         title={`${friendName} Wants to Watch`}
         desc={`${friendName} hasn't added anything to their queue yet.`}
         movies={friendWatchlist}
         onShowDetail={handleShowDetail}
-        onToast={handleToast}
       />
       <CompareSection
         title="Both Have Seen"
         desc="No films seen by both yet."
         movies={bothSeen}
         onShowDetail={handleShowDetail}
-        onToast={handleToast}
       />
       <CompareSection
         title={`${friendName} Has Seen`}
         desc={`Nothing ${friendName} has seen that you haven't.`}
         movies={theySeenYouHavent}
         onShowDetail={handleShowDetail}
-        onToast={handleToast}
       />
     </Page>
   );
