@@ -36,8 +36,26 @@ const Sheet = styled(motion.div)`
   z-index: 1;
 `;
 
-const ScrollContent = styled.div`
+const ScrollWrap = styled.div`
+  position: relative;
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: linear-gradient(to bottom, transparent, ${theme.bgCard});
+    pointer-events: none;
+    z-index: 1;
+  }
+`;
+
+const ScrollContent = styled.div`
+  height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
 `;
@@ -144,7 +162,7 @@ const Body = styled.div`
 const Section = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 `;
 
 const SectionLabel = styled.div`
@@ -456,6 +474,7 @@ export default function MovieDetailModal({ movie, onClose }) {
           <HandlePill />
         </HandleZone>
 
+        <ScrollWrap>
         <ScrollContent ref={scrollRef}>
         <PosterRow>
           {formatted.posterPath ? (
@@ -541,6 +560,7 @@ export default function MovieDetailModal({ movie, onClose }) {
           )}
         </Body>
         </ScrollContent>
+        </ScrollWrap>
 
         <ActionsRow>
           {inSeen ? (
