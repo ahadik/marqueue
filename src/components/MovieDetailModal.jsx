@@ -42,6 +42,19 @@ const ScrollWrap = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    background: linear-gradient(to top, transparent, ${theme.bgCard});
+    pointer-events: none;
+    z-index: 1;
+    opacity: ${(p) => (p.$scrolled ? 1 : 0)};
+    transition: opacity 0.2s;
+  }
   &::after {
     content: '';
     position: absolute;
@@ -151,12 +164,12 @@ const Rating = styled.span`
 `;
 
 const Body = styled.div`
-  padding: 20px 20px 20px;
+  padding: 20px 20px 80px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   @media (min-width: 600px) {
-    padding: 20px 32px 64px;
+    padding: 20px 32px 80px;
   }
 `;
 
@@ -367,6 +380,7 @@ export default function MovieDetailModal({ movie, onClose }) {
     useMovieLists();
   const { signalMap } = useFriendSignals();
   const [actionLoading, setActionLoading] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const dragControls = useDragControls();
   const sheetRef = useRef(null);
@@ -404,11 +418,14 @@ export default function MovieDetailModal({ movie, onClose }) {
         e.preventDefault();
       }
     };
+    const onScroll = () => setScrolled(el.scrollTop > 0);
     el.addEventListener('touchstart', onTouchStart, { passive: true });
     el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('scroll', onScroll);
     };
   }, []);
 
@@ -493,7 +510,7 @@ export default function MovieDetailModal({ movie, onClose }) {
           <HandlePill />
         </HandleZone>
 
-        <ScrollWrap>
+        <ScrollWrap $scrolled={scrolled}>
         <ScrollContent ref={scrollRef}>
         <PosterRow>
           {formatted.posterPath ? (
