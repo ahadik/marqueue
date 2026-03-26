@@ -28,13 +28,18 @@ const Sheet = styled(motion.div)`
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-width: 800px;
-  max-height: 92dvh;
-  overflow-y: auto;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px));
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  overscroll-behavior: contain;
   position: relative;
   z-index: 1;
+`;
+
+const ScrollContent = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 `;
 
 const HandleZone = styled.div`
@@ -171,9 +176,9 @@ const CastList = styled.div`
 `;
 
 const CastChip = styled.div`
-  background: ${theme.bgInput};
+  background: rgba(255, 242, 212, 0.07);
   border-radius: ${theme.radiusSm};
-  padding: 4px 10px;
+  padding: 3px 9px;
   font-family: ${theme.font};
   font-size: 12px;
   color: ${theme.textMuted};
@@ -197,7 +202,9 @@ const GenreChip = styled.div`
 const ActionsRow = styled.div`
   display: flex;
   gap: 8px;
-  padding: 0 20px 32px;
+  padding: 12px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+  background: ${theme.bgCard};
+  flex-shrink: 0;
 `;
 
 const ActionBtn = styled.button`
@@ -345,6 +352,7 @@ export default function MovieDetailModal({ movie, onClose }) {
 
   const dragControls = useDragControls();
   const sheetRef = useRef(null);
+  const scrollRef = useRef(null);
   const dragY = useMotionValue(0);
   const scrimOpacity = useTransform(dragY, [0, 400], [1, 0], { clamp: true });
 
@@ -436,7 +444,7 @@ export default function MovieDetailModal({ movie, onClose }) {
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
           const isInteractive = e.target.closest('button, a, input, textarea, [role="button"]');
-          if (!isInteractive && sheetRef.current?.scrollTop === 0) {
+          if (!isInteractive && scrollRef.current?.scrollTop === 0) {
             dragControls.start(e);
           }
         }}
@@ -449,6 +457,7 @@ export default function MovieDetailModal({ movie, onClose }) {
           <HandlePill />
         </HandleZone>
 
+        <ScrollContent ref={scrollRef}>
         <PosterRow>
           {formatted.posterPath ? (
             <Poster src={`${IMG_BASE}${formatted.posterPath}`} alt={formatted.title} />
@@ -472,13 +481,6 @@ export default function MovieDetailModal({ movie, onClose }) {
                 </>
               )}
             </MetaRow>
-            {loading ? (
-              <Skeleton $w="70%" $h="13px" />
-            ) : director ? (
-              <MetaRow>
-                <span style={{ fontSize: 13 }}>Directed by {director}</span>
-              </MetaRow>
-            ) : null}
             {!loading && genres.length > 0 && (
               <GenreList>
                 {genres.map((g) => (
@@ -486,6 +488,13 @@ export default function MovieDetailModal({ movie, onClose }) {
                 ))}
               </GenreList>
             )}
+            {loading ? (
+              <Skeleton $w="70%" $h="13px" />
+            ) : director ? (
+              <MetaRow>
+                <span style={{ fontSize: 13 }}>Directed by {director}</span>
+              </MetaRow>
+            ) : null}
           </PosterMeta>
         </PosterRow>
 
@@ -532,6 +541,7 @@ export default function MovieDetailModal({ movie, onClose }) {
             </FriendSignalsSection>
           )}
         </Body>
+        </ScrollContent>
 
         <ActionsRow>
           {inSeen ? (
