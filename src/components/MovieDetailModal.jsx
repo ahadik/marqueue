@@ -144,7 +144,7 @@ const Body = styled.div`
 const Section = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 `;
 
 const SectionLabel = styled.div`
@@ -235,7 +235,6 @@ const FriendSignalsSection = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-bottom: 16px;
 `;
 
 const SignalRow = styled.div`
