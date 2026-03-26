@@ -40,7 +40,8 @@ const ScrollWrap = styled.div`
   position: relative;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   &::after {
     content: '';
     position: absolute;
@@ -55,7 +56,7 @@ const ScrollWrap = styled.div`
 `;
 
 const ScrollContent = styled.div`
-  height: 100%;
+  flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
 `;
@@ -392,6 +393,24 @@ export default function MovieDetailModal({ movie, onClose }) {
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onClose]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let startY = 0;
+    const onTouchStart = (e) => { startY = e.touches[0].clientY; };
+    const onTouchMove = (e) => {
+      if (el.scrollTop === 0 && e.touches[0].clientY > startY) {
+        e.preventDefault();
+      }
+    };
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const scrollY = window.scrollY;
