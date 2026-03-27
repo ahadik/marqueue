@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { motion, animate, useDragControls, useMotionValue, useTransform } from 'framer-motion';
 import { theme } from '../theme';
-import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
+import { IMG_BASE, PROVIDER_LOGO_BASE, getMovieDetails, getWatchProviders, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
 import { useFriendSignals } from '../contexts/FriendSignalsContext';
 import { useActorView } from '../contexts/ActorViewContext';
@@ -237,6 +237,37 @@ const GenreChip = styled.div`
   color: ${theme.textMuted};
 `;
 
+const StreamingList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+const StreamingChip = styled.a`
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 242, 212, 0.07);
+  border-radius: ${theme.radiusSm};
+  padding: 5px 10px 5px 5px;
+  font-family: ${theme.font};
+  font-size: 12px;
+  color: ${theme.textMuted};
+  text-decoration: none;
+  cursor: ${(p) => (p.href ? 'pointer' : 'default')};
+  pointer-events: ${(p) => (p.href ? 'auto' : 'none')};
+  &:hover { background: ${(p) => (p.href ? 'rgba(255, 242, 212, 0.13)' : 'rgba(255, 242, 212, 0.07)')}; }
+  &:active { opacity: ${(p) => (p.href ? 0.6 : 1)}; }
+`;
+
+const ProviderLogo = styled.img`
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+`;
+
 const ActionsRow = styled.div`
   display: flex;
   gap: 8px;
@@ -386,6 +417,7 @@ export default function MovieDetailModal({ movie, onClose }) {
     useMovieLists();
   const { signalMap } = useFriendSignals();
   const { openActorView } = useActorView();
+  const [providers, setProviders] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -404,6 +436,14 @@ export default function MovieDetailModal({ movie, onClose }) {
     getMovieDetails(formatted.movieId)
       .then((d) => { if (!cancelled) { setDetails(d); setLoading(false); } })
       .catch(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [formatted.movieId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getWatchProviders(formatted.movieId)
+      .then((d) => { if (!cancelled) setProviders(d); })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, [formatted.movieId]);
 
@@ -590,6 +630,30 @@ export default function MovieDetailModal({ movie, onClose }) {
           ) : formatted.overview ? (
             <Overview>{formatted.overview}</Overview>
           ) : null}
+
+          {providers?.streaming?.length > 0 && (
+            <Section>
+              <SectionLabel>Where to Watch</SectionLabel>
+              <StreamingList>
+                {providers.streaming.map((p) => (
+                  <StreamingChip
+                    key={p.provider_id}
+                    href={providers.link || undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {p.logo_path && (
+                      <ProviderLogo
+                        src={`${PROVIDER_LOGO_BASE}${p.logo_path}`}
+                        alt={p.provider_name}
+                      />
+                    )}
+                    {p.provider_name}
+                  </StreamingChip>
+                ))}
+              </StreamingList>
+            </Section>
+          )}
 
           {!loading && cast.length > 0 && (
             <Section>

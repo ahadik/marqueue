@@ -2,6 +2,7 @@ const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const BASE = 'https://api.themoviedb.org/3';
 export const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
 export const LOGO_BASE = 'https://image.tmdb.org/t/p/w300';
+export const PROVIDER_LOGO_BASE = 'https://image.tmdb.org/t/p/w45';
 
 export const STUDIOS = [
   { id: 2,      name: 'Disney' },
@@ -131,6 +132,16 @@ export async function getMoviesByStudio(companyId, page = 1) {
     `/discover/movie?with_companies=${companyId}&language=en-US&sort_by=popularity.desc&page=${page}&include_adult=false`
   );
   return data.results || [];
+}
+
+export async function getWatchProviders(movieId) {
+  const data = await tmdbFetch(`/movie/${movieId}/watch/providers?language=en-US`);
+  const region = data.results?.US || null;
+  if (!region) return null;
+  return {
+    link: region.link || null,
+    streaming: region.flatrate || [],
+  };
 }
 
 export async function getMoviesByActor(personId) {
