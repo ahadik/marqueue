@@ -66,6 +66,12 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 `;
 
 const Spinner = styled.div`
