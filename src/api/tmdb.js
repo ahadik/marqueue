@@ -133,6 +133,14 @@ export async function getMoviesByStudio(companyId, page = 1) {
   return data.results || [];
 }
 
+export async function getMoviesByActor(personId) {
+  const data = await tmdbFetch(`/person/${personId}/movie_credits?language=en-US`);
+  return (data.cast || [])
+    .filter((m) => m.poster_path && m.release_date)
+    .sort((a, b) => new Date(b.release_date) - new Date(a.release_date))
+    .slice(0, 30);
+}
+
 export function formatMovie(movie) {
   // Already in app format (stored in user lists)
   if (movie.movieId) return movie;
