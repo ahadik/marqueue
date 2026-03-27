@@ -6,6 +6,7 @@ import { theme } from '../theme';
 import { IMG_BASE, getMovieDetails, formatMovie } from '../api/tmdb';
 import { useMovieLists } from '../contexts/MovieListContext';
 import { useFriendSignals } from '../contexts/FriendSignalsContext';
+import { useActorView } from '../contexts/ActorViewContext';
 
 const Overlay = styled(motion.div)`
   position: fixed;
@@ -207,13 +208,17 @@ const CastList = styled.div`
   gap: 6px;
 `;
 
-const CastChip = styled.div`
+const CastChip = styled.button`
   background: rgba(255, 242, 212, 0.07);
   border-radius: ${theme.radiusSm};
   padding: 3px 9px;
   font-family: ${theme.font};
   font-size: 12px;
   color: ${theme.textMuted};
+  border: none;
+  cursor: pointer;
+  &:hover { background: rgba(255, 242, 212, 0.13); }
+  &:active { opacity: 0.6; }
 `;
 
 const GenreList = styled.div`
@@ -379,6 +384,7 @@ export default function MovieDetailModal({ movie, onClose }) {
   const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
     useMovieLists();
   const { signalMap } = useFriendSignals();
+  const { openActorView } = useActorView();
   const [actionLoading, setActionLoading] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -466,7 +472,7 @@ export default function MovieDetailModal({ movie, onClose }) {
   const runtime = details?.runtime;
   const runtimeStr = runtime ? `${Math.floor(runtime / 60)}h ${runtime % 60}m` : null;
   const director = details?.credits?.crew?.find((c) => c.job === 'Director')?.name;
-  const cast = details?.credits?.cast?.slice(0, 7).map((c) => c.name) || [];
+  const cast = details?.credits?.cast?.slice(0, 7).map((c) => ({ id: c.id, name: c.name })) || [];
   const genres = details?.genres?.map((g) => g.name) || formatted.genres || [];
 
   const signals = signalMap.get(String(formatted.movieId));
@@ -588,8 +594,16 @@ export default function MovieDetailModal({ movie, onClose }) {
             <Section>
               <SectionLabel>Top Billed Cast</SectionLabel>
               <CastList>
-                {cast.map((name) => (
-                  <CastChip key={name}>{name}</CastChip>
+                {cast.map((actor) => (
+                  <CastChip
+                    key={actor.id}
+                    onClick={() => {
+                      openActorView(actor, formatted);
+                      onClose();
+                    }}
+                  >
+                    {actor.name}
+                  </CastChip>
                 ))}
               </CastList>
             </Section>
