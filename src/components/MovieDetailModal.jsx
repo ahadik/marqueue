@@ -217,6 +217,7 @@ const CastChip = styled.button`
   color: ${theme.textMuted};
   border: none;
   cursor: pointer;
+  text-decoration: underline;
   &:hover { background: rgba(255, 242, 212, 0.13); }
   &:active { opacity: 0.6; }
 `;

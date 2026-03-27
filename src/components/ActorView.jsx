@@ -5,7 +5,6 @@ import { theme } from '../theme';
 import { getMoviesByActor, formatMovie } from '../api/tmdb';
 import PosterCard from './PosterCard';
 import MovieDetailModal from './MovieDetailModal';
-import { useMovieLists } from '../contexts/MovieListContext';
 
 const Overlay = styled(motion.div)`
   position: fixed;
@@ -20,9 +19,10 @@ const Overlay = styled(motion.div)`
 const Header = styled.div`
   flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: calc(${theme.headerHeight} + 16px) 16px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px 16px;
   @media (min-width: 600px) {
     padding-left: 24px;
     padding-right: 24px;
@@ -45,12 +45,10 @@ const BackBtn = styled.button`
 `;
 
 const ActorName = styled.h2`
-  font-size: 12px;
-  font-weight: 500;
-  font-family: ${theme.font};
-  color: ${theme.textMuted};
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 2.25em;
+  font-weight: 400;
+  font-family: ${theme.fontDisplay};
+  color: ${theme.text};
   margin: 0;
 `;
 
@@ -84,9 +82,6 @@ export default function ActorView({ actor, onBack }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const { isInSeen, isInWatchlist, addToSeen, addToWatchlist, removeFromSeen, removeFromWatchlist } =
-    useMovieLists();
-
   useEffect(() => {
     setLoading(true);
     setMovies([]);
@@ -97,19 +92,6 @@ export default function ActorView({ actor, onBack }) {
       })
       .catch(() => setLoading(false));
   }, [actor.id]);
-
-  function posterActions(movie) {
-    const seen = isInSeen(movie.movieId);
-    const queued = isInWatchlist(movie.movieId);
-    return [
-      seen
-        ? { icon: 'fa-solid fa-check', color: theme.seen, bg: theme.seenBg, title: 'Remove from Seen', onClick: () => removeFromSeen(movie.movieId) }
-        : { icon: 'fa-solid fa-eye', title: 'Mark as Seen', onClick: () => addToSeen(movie) },
-      queued
-        ? { icon: 'fa-solid fa-check', color: theme.watchlist, bg: theme.watchlistBg, title: 'Remove from Queue', onClick: () => removeFromWatchlist(movie.movieId) }
-        : { icon: 'fa-solid fa-plus', color: theme.accent, title: 'Add to Queue', disabled: seen, onClick: () => addToWatchlist(movie) },
-    ];
-  }
 
   return (
     <Overlay
@@ -135,7 +117,6 @@ export default function ActorView({ actor, onBack }) {
                 key={movie.movieId}
                 movie={movie}
                 onClick={() => setSelectedMovie(movie)}
-                actions={posterActions(movie)}
               />
             ))}
           </Grid>
