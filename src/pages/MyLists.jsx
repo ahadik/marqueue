@@ -22,10 +22,7 @@ const Page = styled.div`
   gap: 16px;
 `;
 
-const TabRow = styled.div`
-  display: flex;
-  gap: 16px;
-  align-items: center;
+const StickyToolbar = styled.div`
   position: sticky;
   top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) - 1px);
   @media (min-width: 600px) {
@@ -34,9 +31,17 @@ const TabRow = styled.div`
   background: ${theme.bg};
   z-index: 90;
   margin: 0 -8px;
-  padding: 0 16px;
   @media (min-width: 600px) {
     margin: 0 -16px;
+  }
+`;
+
+const TabRow = styled.div`
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 0 16px;
+  @media (min-width: 600px) {
     padding: 0 24px;
   }
 `;
@@ -65,49 +70,26 @@ const Count = styled.span`
   margin-left: 6px;
 `;
 
-const IconBtn = styled.button`
-  background: ${theme.bgCard};
-  border: none;
-  cursor: pointer;
-  color: ${(p) => (p.$active ? theme.accent : theme.textDimmed)};
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  transition: color 0.1s, background 0.1s;
-  &:hover {
-    color: ${theme.text};
-    background: ${theme.bgCardHover};
-  }
-`;
-
-const GridToggleBtn = styled(IconBtn)`
-  @media (min-width: 600px) {
-    display: none;
-  }
-`;
-
 const SortPanel = styled.div`
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding: 16px 16px 16px;
+  @media (min-width: 600px) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
-  margin: -8px 0;
 `;
 
 const SortChip = styled.button`
   flex-shrink: 0;
-  padding: 6px 12px;
+  padding: 6px 16px 8px;
   border-radius: 999px;
   border: 1px solid ${(p) => (p.$active ? theme.accent : theme.border)};
-  background: ${(p) => (p.$active ? 'rgba(254,178,0,0.1)' : 'transparent')};
-  color: ${(p) => (p.$active ? theme.accent : theme.textMuted)};
+  background: ${(p) => (p.$active ? theme.accent : 'transparent')};
+  color: ${(p) => (p.$active ? theme.bg : theme.textMuted)};
   font-family: ${theme.font};
   font-size: 12px;
   cursor: pointer;
@@ -116,15 +98,16 @@ const SortChip = styled.button`
   gap: 5px;
   transition: color 0.1s, border-color 0.1s, background 0.1s;
   &:hover {
-    color: ${theme.text};
-    border-color: ${theme.textDimmed};
+    color: ${(p) => (p.$active ? theme.bg : theme.text)};
+    border-color: ${(p) => (p.$active ? theme.accent : theme.textDimmed)};
   }
 `;
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: ${(p) => p.$cols === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)'};
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  margin-top: -16px;
   @media (min-width: 600px) {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -145,7 +128,7 @@ const SectionHeader = styled.div`
 const SORT_OPTIONS = [
   { key: 'addedAt',     label: 'Recently Added', reversible: true  },
   { key: 'releaseDate', label: 'Release Date',   reversible: true  },
-  { key: 'title',       label: 'Title A→Z',      reversible: false },
+  { key: 'title',       label: 'Title',           reversible: true, labels: { desc: 'Title A\u2013Z', asc: 'Title Z\u2013A' } },
   { key: 'genre',       label: 'Genre',          reversible: false },
   { key: 'voteAverage', label: 'Rating',         reversible: true  },
   { key: 'runtime',     label: 'Run Time',       reversible: true  },
@@ -213,13 +196,8 @@ export default function MyLists() {
   const [tab, setTab] = useState('watchlist');
   const { seen, watchlist } = useMovieLists();
   const [selectedMovie, setSelectedMovie] = useState(null);
-  const [cols, setCols] = useState(() => {
-    const saved = sessionStorage.getItem('myListsCols');
-    return saved === '3' ? 3 : 2;
-  });
   const [sortKey, setSortKey] = useState(() => sessionStorage.getItem('myListsSort') || 'addedAt');
   const [sortDir, setSortDir] = useState(() => sessionStorage.getItem('myListsSortDir') || 'desc');
-  const [sortOpen, setSortOpen] = useState(false);
   const [detailsCache, setDetailsCache] = useState(new Map());
   const [detailsLoading, setDetailsLoading] = useState(false);
 
@@ -267,49 +245,37 @@ export default function MyLists() {
         )}
       </AnimatePresence>
 
-      <TabRow>
-        <Tab $active={tab === 'watchlist'} onClick={() => setTab('watchlist')}>
-          Queue
-          <Count>{watchlist.length}</Count>
-        </Tab>
-        <Tab $active={tab === 'seen'} onClick={() => setTab('seen')}>
-          Seen
-          <Count>{seen.length}</Count>
-        </Tab>
-        <IconBtn
-          $active={sortOpen}
-          onClick={() => setSortOpen((o) => !o)}
-          title="Sort"
-          style={{ marginLeft: 'auto' }}
-        >
-          <i className="fa-solid fa-arrow-up-wide-short" />
-        </IconBtn>
-        <GridToggleBtn
-          onClick={() => setCols((c) => { const next = c === 2 ? 3 : 2; sessionStorage.setItem('myListsCols', next); return next; })}
-          title="Toggle grid size"
-        >
-          <i className={cols === 2 ? 'fa-solid fa-table-cells' : 'fa-solid fa-table-cells-large'} />
-        </GridToggleBtn>
-      </TabRow>
+      <StickyToolbar>
+        <TabRow>
+          <Tab $active={tab === 'watchlist'} onClick={() => setTab('watchlist')}>
+            Queue
+            <Count>{watchlist.length}</Count>
+          </Tab>
+          <Tab $active={tab === 'seen'} onClick={() => setTab('seen')}>
+            Seen
+            <Count>{seen.length}</Count>
+          </Tab>
+        </TabRow>
 
-      {sortOpen && (
         <SortPanel>
-          {SORT_OPTIONS.map(({ key, label, reversible }) => {
+          {SORT_OPTIONS.map(({ key, label, reversible, labels }) => {
             const active = key === sortKey;
             const loading = active && NEEDS_DETAILS.includes(key) && detailsLoading;
+            const dir = active ? sortDir : 'desc';
+            const displayLabel = labels ? labels[dir] : label;
             return (
               <SortChip key={key} $active={active} onClick={() => handleSort(key, reversible)}>
                 {loading
                   ? <i className="fa-solid fa-circle-notch fa-spin" style={{ fontSize: 11 }} />
-                  : active && reversible
-                    ? <i className={`fa-solid fa-arrow-${sortDir === 'desc' ? 'down' : 'up'}`} style={{ fontSize: 11 }} />
+                  : reversible
+                    ? <i className={`fa-solid fa-arrow-${dir === 'asc' ? 'up' : 'down'}`} style={{ fontSize: 11 }} />
                     : null}
-                {label}
+                {displayLabel}
               </SortChip>
             );
           })}
         </SortPanel>
-      )}
+      </StickyToolbar>
 
       {movies.length === 0 ? (
         <EmptyState
@@ -324,7 +290,7 @@ export default function MyLists() {
         groupMovies(sorted, sortKey, detailsCache).map(({ label, movies: gMovies }) => (
           <React.Fragment key={label}>
             <SectionHeader>{label}</SectionHeader>
-            <Grid $cols={cols}>
+            <Grid>
               {gMovies.map((movie) => (
                 <ListCard key={movie.movieId} movie={movie} onShowDetail={handleShowDetail} />
               ))}
@@ -332,7 +298,7 @@ export default function MyLists() {
           </React.Fragment>
         ))
       ) : (
-        <Grid $cols={cols}>
+        <Grid>
           {sorted.map((movie) => (
             <ListCard key={movie.movieId} movie={movie} onShowDetail={handleShowDetail} />
           ))}
