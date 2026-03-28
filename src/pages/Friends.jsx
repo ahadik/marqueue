@@ -41,17 +41,24 @@ const SectionTitle = styled.h2`
 
 const FriendsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 `;
 
 const FriendCardWrap = styled.div`
   background: ${theme.bgCard};
-  border-radius: ${theme.radius};
-  padding: 8px;
+  border-radius: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   cursor: pointer;
   transition: background 0.1s;
   &:hover {
@@ -59,121 +66,84 @@ const FriendCardWrap = styled.div`
   }
 `;
 
-const FriendTopRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-left: 4px;
-`;
-
 const Avatar = styled.img`
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
   display: block;
-  flex-shrink: 0;
 `;
 
 const AvatarFallback = styled.div`
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
   background: ${theme.accent};
   color: ${theme.bg};
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 16px;
-  flex-shrink: 0;
-`;
-
-const FriendInfo = styled.div`
-  flex: 1;
-  min-width: 0;
+  font-size: 18px;
 `;
 
 const FriendName = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 400;
   color: ${theme.text};
+  text-align: center;
 `;
 
-const FriendEmail = styled.div`
-  font-size: 12px;
+const OverlapSection = styled.div`
+  text-align: center;
+  margin-top: -4px;
+`;
+
+const OverlapLabel = styled.div`
+  font-size: 8px;
   font-family: ${theme.font};
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: ${theme.textDimmed};
 `;
 
-const StatsRow = styled.div`
-  display: flex;
-  gap: 8px;
-`;
-
-const Stat = styled.div`
-  flex: 1;
-  background: rgba(255,242,212,0.05);
-  border-radius: ${theme.radiusSm};
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-`;
-
-const StatValue = styled.div`
+const OverlapCount = styled.div`
   font-family: ${theme.fontDisplay};
-  font-size: 20px;
-  color: ${theme.text};
-`;
-
-const StatLabel = styled.div`
-  font-size: 11px;
-  font-family: ${theme.font};
+  font-size: 24px;
   color: ${theme.textDimmed};
-  letter-spacing: 0.04em;
-`;
-
-const OverlapTile = styled.div`
-  background: rgba(255,242,212,0.05);
-  border-radius: ${theme.radiusSm};
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const OverlapHeader = styled.div`
+  margin-top: 4px;
+  height: 42px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
 `;
 
-const OverlapTitle = styled.div`
-  font-family: ${theme.fontDisplay};
-  font-size: 20px;
-  color: ${theme.text};
-`;
-
-const OverlapThumbnails = styled.div`
+const OverlapPosters = styled.div`
+  position: relative;
   display: flex;
-  gap: 6px;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 4px;
+`;
+
+const OverlapCountOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ${theme.fontDisplay};
+  font-size: 24px;
+  color: ${theme.text};
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5) 0%, transparent 70%);
 `;
 
 const OverlapPoster = styled.img`
-  width: 48px;
-  height: 72px;
+  width: 28px;
+  height: 42px;
   object-fit: cover;
-  border-radius: ${theme.radiusSm};
-`;
-
-const OverlapEmpty = styled.div`
-  font-size: 12px;
-  font-family: ${theme.font};
-  color: ${theme.textDimmed};
-  height: 72px;
-  display: flex;
-  align-items: center;
+  border-radius: 3px;
 `;
 
 // Pending / Add friend styles
@@ -361,55 +331,35 @@ function UserAvatarSmall({ photoURL, displayName }) {
 
 function FriendCard({ friend }) {
   const navigate = useNavigate();
-  const { friendSeen, friendWatchlist, loading } = useFriendLists(friend.uid);
+  const { friendWatchlist, loading } = useFriendLists(friend.uid);
   const { watchlist } = useMovieLists();
 
   const overlapMovies = !loading
     ? friendWatchlist.filter((m) => watchlist.some((w) => String(w.movieId) === String(m.movieId)))
-    : [];
+    : null;
 
   return (
     <FriendCardWrap onClick={() => navigate(`/compare/${friend.uid}`)}>
-      <FriendTopRow>
-        {friend.photoURL ? (
-          <Avatar src={friend.photoURL} alt={friend.displayName} />
-        ) : (
-          <AvatarFallback>{friend.displayName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
-        )}
-        <FriendInfo>
-          <FriendName>{friend.displayName}</FriendName>
-          <FriendEmail>{friend.email}</FriendEmail>
-        </FriendInfo>
-      </FriendTopRow>
-      {!loading && (
-        <>
-          <OverlapTile>
-            <OverlapHeader>
-              <OverlapTitle>{overlapMovies.length} Queue overlap</OverlapTitle>
-            </OverlapHeader>
-            {overlapMovies.length > 0 ? (
-              <OverlapThumbnails>
-                {overlapMovies.slice(0, 3).map((m) => (
-                  m.posterPath ? (
-                    <OverlapPoster key={m.movieId} src={`${IMG_BASE}${m.posterPath}`} alt={m.title} />
-                  ) : null
-                ))}
-              </OverlapThumbnails>
-            ) : (
-              <OverlapEmpty>No queue overlap yet — add more films!</OverlapEmpty>
-            )}
-          </OverlapTile>
-          <StatsRow>
-            <Stat>
-              <StatValue>{friendSeen.length}</StatValue>
-              <StatLabel>Seen</StatLabel>
-            </Stat>
-            <Stat>
-              <StatValue>{friendWatchlist.length}</StatValue>
-              <StatLabel>In queue</StatLabel>
-            </Stat>
-          </StatsRow>
-        </>
+      {friend.photoURL ? (
+        <Avatar src={friend.photoURL} alt={friend.displayName} />
+      ) : (
+        <AvatarFallback>{friend.displayName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+      )}
+      <FriendName>{friend.displayName}</FriendName>
+      {overlapMovies !== null && (
+        <OverlapSection>
+          <OverlapLabel>Queue overlap</OverlapLabel>
+          {overlapMovies.length > 0 ? (
+            <OverlapPosters>
+              {overlapMovies.filter((m) => m.posterPath).slice(0, 3).map((m) => (
+                <OverlapPoster key={m.movieId} src={`${IMG_BASE}${m.posterPath}`} alt={m.title} />
+              ))}
+              <OverlapCountOverlay>{overlapMovies.length}</OverlapCountOverlay>
+            </OverlapPosters>
+          ) : (
+            <OverlapCount>0</OverlapCount>
+          )}
+        </OverlapSection>
       )}
     </FriendCardWrap>
   );

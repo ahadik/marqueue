@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import styled from 'styled-components';
@@ -10,7 +10,7 @@ import MovieDetailModal from '../components/MovieDetailModal';
 import PosterCard from '../components/PosterCard';
 
 const Page = styled.div`
-  padding: calc(${theme.headerHeight} + 32px) 8px 48px;
+  padding: calc(${theme.headerHeight} + 16px) 8px 48px;
   max-width: 1200px;
   @media (min-width: 600px) {
     padding-left: 16px;
@@ -22,25 +22,68 @@ const Page = styled.div`
   gap: 16px;
 `;
 
+const StickyBar = styled.div`
+  background: ${theme.bg};
+  position: sticky;
+  top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) - 1px);
+  @media (min-width: 600px) {
+    top: calc(var(--header-nav-height, 44px) + env(safe-area-inset-top) + 16px - 1px);
+  }
+  z-index: 90;
+  margin: 0 -8px;
+  @media (min-width: 600px) {
+    margin: 0 -16px;
+  }
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  @media (min-width: 600px) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+`;
+
 const BackBtn = styled.button`
   background: none;
   border: none;
   color: ${theme.accent};
   cursor: pointer;
-  font-size: 20px;
-  font-family: ${theme.fontDisplay};
-  padding: 24px 8px 8px;
-  align-self: flex-start;
+  font-size: 14px;
+  font-family: ${theme.font};
+  padding: 0;
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   &:hover {
     color: ${theme.accentHover};
   }
 `;
 
+const StickyName = styled.div`
+  flex: 1;
+  text-align: center;
+  font-family: ${theme.fontDisplay};
+  font-size: 16px;
+  color: ${theme.text};
+  opacity: ${(p) => (p.$visible ? 1 : 0)};
+  transform: translateY(${(p) => (p.$visible ? '0' : '4px')});
+  transition: opacity 0.2s, transform 0.2s;
+  margin-right: 60px;
+`;
+
 const TitleSection = styled.div`
-  padding: 0 8px;
+  padding: 0;
+  text-align: center;
+`;
+
+const TitleRule = styled.hr`
+  width: 1.75rem;
+  height: 0.15rem;
+  border: none;
+  background: ${theme.accent};
+  border-radius: 0;
+  margin: 0.5rem auto;
 `;
 
 const PageTitle = styled.h1`
@@ -60,7 +103,7 @@ const Subtitle = styled.p`
 `;
 
 const Section = styled.section`
-  padding: 0 8px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -99,8 +142,14 @@ const SectionCount = styled.span`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 `;
 
 const Spinner = styled.div`
@@ -144,9 +193,21 @@ export default function Compare() {
   const { seen: mySeen, watchlist: myWatchlist } = useMovieLists();
   const { friendProfile, friendSeen, friendWatchlist, loading } = useFriendLists(friendId);
   const [selectedMovie, setSelectedMovie] = useState(null);
+  const [showStickyName, setShowStickyName] = useState(false);
+  const titleRef = useRef(null);
 
   const handleShowDetail = useCallback((movie) => setSelectedMovie(movie), []);
   const handleCloseDetail = useCallback(() => setSelectedMovie(null), []);
+
+  useEffect(() => {
+    if (!titleRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyName(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(titleRef.current);
+    return () => observer.disconnect();
+  }, [loading]);
 
   if (loading) return <Spinner>Loading comparison…</Spinner>;
 
@@ -169,11 +230,15 @@ export default function Compare() {
         )}
       </AnimatePresence>
 
-      <BackBtn onClick={() => navigate('/friends')}>
-        <i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends
-      </BackBtn>
+      <StickyBar>
+        <BackBtn onClick={() => navigate('/friends')}>
+          <i className="fa-solid fa-arrow-left" style={{ fontSize: 14 }} /> Friends
+        </BackBtn>
+        <StickyName $visible={showStickyName}>{friendName}</StickyName>
+      </StickyBar>
 
-      <TitleSection>
+      <TitleSection ref={titleRef}>
+        <TitleRule />
         <PageTitle>You & {friendName}</PageTitle>
         <Subtitle>Where your tastes overlap.</Subtitle>
       </TitleSection>
