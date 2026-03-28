@@ -74,7 +74,7 @@ const SortPanel = styled.div`
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 4px 16px 2px;
+  padding: 16px 16px 16px;
   @media (min-width: 600px) {
     padding-left: 24px;
     padding-right: 24px;
@@ -107,6 +107,7 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  margin-top: -16px;
   @media (min-width: 600px) {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -127,7 +128,7 @@ const SectionHeader = styled.div`
 const SORT_OPTIONS = [
   { key: 'addedAt',     label: 'Recently Added', reversible: true  },
   { key: 'releaseDate', label: 'Release Date',   reversible: true  },
-  { key: 'title',       label: 'Title A→Z',      reversible: false },
+  { key: 'title',       label: 'Title',           reversible: true, labels: { desc: 'Title A\u2013Z', asc: 'Title Z\u2013A' } },
   { key: 'genre',       label: 'Genre',          reversible: false },
   { key: 'voteAverage', label: 'Rating',         reversible: true  },
   { key: 'runtime',     label: 'Run Time',       reversible: true  },
@@ -257,17 +258,19 @@ export default function MyLists() {
         </TabRow>
 
         <SortPanel>
-          {SORT_OPTIONS.map(({ key, label, reversible }) => {
+          {SORT_OPTIONS.map(({ key, label, reversible, labels }) => {
             const active = key === sortKey;
             const loading = active && NEEDS_DETAILS.includes(key) && detailsLoading;
+            const dir = active ? sortDir : 'desc';
+            const displayLabel = labels ? labels[dir] : label;
             return (
               <SortChip key={key} $active={active} onClick={() => handleSort(key, reversible)}>
                 {loading
                   ? <i className="fa-solid fa-circle-notch fa-spin" style={{ fontSize: 11 }} />
-                  : active && reversible
-                    ? <i className={`fa-solid fa-arrow-${sortDir === 'desc' ? 'down' : 'up'}`} style={{ fontSize: 11 }} />
+                  : reversible
+                    ? <i className={`fa-solid fa-arrow-${dir === 'asc' ? 'up' : 'down'}`} style={{ fontSize: 11 }} />
                     : null}
-                {label}
+                {displayLabel}
               </SortChip>
             );
           })}

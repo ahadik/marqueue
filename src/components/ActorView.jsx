@@ -27,6 +27,10 @@ const Header = styled.div`
     padding-left: 24px;
     padding-right: 24px;
   }
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 `;
 
 const BackBtn = styled.button`
@@ -60,6 +64,10 @@ const ScrollArea = styled.div`
     padding-left: 16px;
     padding-right: 16px;
   }
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 `;
 
 const Grid = styled.div`
