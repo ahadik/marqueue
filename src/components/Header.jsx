@@ -1,6 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
+import { motion, AnimatePresence } from 'framer-motion';
 import { theme } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -98,6 +99,44 @@ const AvatarFallback = styled.div`
   letter-spacing: 0.05em;
 `;
 
+const ProfileWrapper = styled.div`
+  position: relative;
+`;
+
+const ProfileMenu = styled(motion.div)`
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: ${theme.bgCard};
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 4px;
+  min-width: 140px;
+  z-index: 110;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transform-origin: top right;
+`;
+
+const MenuItem = styled.button`
+  width: 100%;
+  background: none;
+  border: none;
+  color: ${theme.text};
+  font-family: ${theme.font};
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.1s;
+  &:hover {
+    background: ${theme.bgCardHover};
+  }
+`;
+
 const TOP_ROW_HEIGHT = 52;
 
 export default function Header() {
@@ -105,8 +144,21 @@ export default function Header() {
   const location = useLocation();
   const bottomRowRef = useRef(null);
   const navRef = useRef(null);
+  const menuRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const isListsPage = location.pathname === '/lists';
+  const isListsPage = location.pathname === '/lists' || location.pathname.startsWith('/compare');
+
+  const toggleMenu = useCallback(() => setMenuOpen((o) => !o), []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [menuOpen]);
 
   // Measure BottomRow height and expose it as a CSS custom property
   useLayoutEffect(() => {
@@ -153,13 +205,30 @@ export default function Header() {
           <Logo to="/">
             Mar<span>queue</span>
           </Logo>
-          {user?.photoURL ? (
-            <Avatar src={user.photoURL} alt={user.displayName} onClick={logout} style={{ cursor: 'pointer' }} />
-          ) : (
-            <AvatarFallback onClick={logout} style={{ cursor: 'pointer' }}>
-              {user?.displayName?.[0]?.toUpperCase() || '?'}
-            </AvatarFallback>
-          )}
+          <ProfileWrapper ref={menuRef}>
+            {user?.photoURL ? (
+              <Avatar src={user.photoURL} alt={user.displayName} onClick={toggleMenu} style={{ cursor: 'pointer' }} />
+            ) : (
+              <AvatarFallback onClick={toggleMenu} style={{ cursor: 'pointer' }}>
+                {user?.displayName?.[0]?.toUpperCase() || '?'}
+              </AvatarFallback>
+            )}
+            <AnimatePresence>
+              {menuOpen && (
+                <ProfileMenu
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  <MenuItem onClick={() => { setMenuOpen(false); logout(); }}>
+                    <i className="fa-solid fa-arrow-right-from-bracket" style={{ fontSize: 13 }} />
+                    Log Out
+                  </MenuItem>
+                </ProfileMenu>
+              )}
+            </AnimatePresence>
+          </ProfileWrapper>
         </TopRow>
         <BottomRow ref={bottomRowRef}>
           <NavLinks>
