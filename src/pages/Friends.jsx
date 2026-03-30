@@ -260,6 +260,20 @@ const SmallBtn = styled.button`
   }
 `;
 
+const FriendInfo = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+
+const FriendEmail = styled.div`
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 const PendingBadge = styled.span`
   font-size: 12px;
   font-family: ${theme.font};
