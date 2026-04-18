@@ -154,32 +154,36 @@ app.get('/api/me/connections/lists', requireAuth, async (req, res) => {
   }
 });
 
+async function findOrCreatePage(apiKey, title, existingPages) {
+  const match = existingPages.find(
+    (p) => p.title === title && p.type === 'movies',
+  );
+  if (match) return match.id;
+  const created = await pageBuilderRequest(apiKey, 'POST', '/pages', {
+    title,
+    pageType: 'movies',
+  });
+  const id = created?.page?.id || created?.id;
+  if (!id) throw new Error(`Could not resolve page id for "${title}"`);
+  return id;
+}
+
 app.post('/api/me/connections/lists', requireAuth, async (req, res) => {
   const { apiKey } = req.body || {};
   if (!apiKey || typeof apiKey !== 'string') {
     return res.status(400).json({ error: 'Missing apiKey' });
   }
   try {
-    // Verify key by listing pages.
-    await pageBuilderRequest(apiKey, 'GET', '/pages?limit=1');
+    // Verify key + get full list of existing pages so we can reuse by title.
+    const existing = await pageBuilderRequest(apiKey, 'GET', '/pages?limit=500');
+    const pages = Array.isArray(existing) ? existing : [];
 
-    // Auto-create two movies-type pages.
-    const [watchlist, seen] = await Promise.all([
-      pageBuilderRequest(apiKey, 'POST', '/pages', {
-        title: 'Marqueue Watchlist',
-        pageType: 'movies',
-      }),
-      pageBuilderRequest(apiKey, 'POST', '/pages', {
-        title: 'Marqueue Seen',
-        pageType: 'movies',
-      }),
-    ]);
-
-    const watchlistPageId = watchlist?.page?.id || watchlist?.id;
-    const seenPageId = seen?.page?.id || seen?.id;
-    if (!watchlistPageId || !seenPageId) {
-      throw new Error('Could not resolve created page IDs');
-    }
+    const watchlistPageId = await findOrCreatePage(
+      apiKey,
+      'Marqueue Watchlist',
+      pages,
+    );
+    const seenPageId = await findOrCreatePage(apiKey, 'Marqueue Seen', pages);
 
     await connectionDoc(req.uid).set({
       apiKey,
@@ -190,7 +194,7 @@ app.post('/api/me/connections/lists', requireAuth, async (req, res) => {
 
     res.json({ connected: true, watchlistPageId, seenPageId });
   } catch (err) {
-    console.error('POST connections/lists failed', err);
+    console.error('POST connections/lists failed', err.status, err.body || err.message);
     const status = err.status === 401 || err.status === 403 ? 400 : 500;
     res.status(status).json({
       error: status === 400 ? 'Invalid lists-app API key' : 'Failed to connect',
@@ -268,6 +272,31 @@ async function tmdbFetchMovie(tmdbId) {
   };
 }
 
+function extractTmdbId(item) {
+  const raw =
+    item?.tmdbid ??
+    item?.tmdbId ??
+    item?.basicInfo?.parsed?.tmdbId ??
+    item?.basicInfo?.parsed?.tmdbid ??
+    item?.itemId ??
+    item?.id;
+  if (raw == null) return null;
+  const s = String(raw);
+  return /^\d+$/.test(s) ? s : null;
+}
+
+async function pushItem(apiKey, pageId, id, label, errors) {
+  try {
+    await pageBuilderRequest(apiKey, 'PATCH', `/pages/${pageId}/items/${id}`, {
+      tmdbid: Number(id),
+      linkType: 'MOVIE',
+    });
+  } catch (e) {
+    console.error(`push ${label}`, id, e.status, e.body || e.message);
+    errors.push({ direction: 'push', list: label, id, status: e.status });
+  }
+}
+
 app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
   const conn = await getConnection(req.uid);
   if (!conn) return res.status(400).json({ error: 'Not connected' });
@@ -280,20 +309,20 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
       adminDb.collection('userMovies').doc(req.uid).collection('seen').get(),
     ]);
 
-    const listsWatchIds = new Set(
-      (watchItems || [])
-        .map((i) => i.tmdbid || i?.basicInfo?.parsed?.tmdbId)
-        .filter(Boolean)
-        .map(String),
-    );
-    const listsSeenIds = new Set(
-      (seenItems || [])
-        .map((i) => i.tmdbid || i?.basicInfo?.parsed?.tmdbId)
-        .filter(Boolean)
-        .map(String),
-    );
+    const listsWatchArr = Array.isArray(watchItems) ? watchItems : [];
+    const listsSeenArr = Array.isArray(seenItems) ? seenItems : [];
+    const listsWatchIds = new Set(listsWatchArr.map(extractTmdbId).filter(Boolean));
+    const listsSeenIds = new Set(listsSeenArr.map(extractTmdbId).filter(Boolean));
     const marqueeWatchIds = new Set(watchSnap.docs.map((d) => d.id));
     const marqueeSeenIds = new Set(seenSnap.docs.map((d) => d.id));
+
+    console.log('sync', {
+      uid: req.uid,
+      listsWatchlist: listsWatchArr.length,
+      listsSeen: listsSeenArr.length,
+      marqueeWatchlist: watchSnap.size,
+      marqueeSeen: seenSnap.size,
+    });
 
     const toAddToMarqueeWatch = [...listsWatchIds].filter(
       (id) => !marqueeWatchIds.has(id) && !marqueeSeenIds.has(id),
@@ -303,6 +332,7 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
     const toPushToListsSeen = [...marqueeSeenIds].filter((id) => !listsSeenIds.has(id));
 
     const userMovies = adminDb.collection('userMovies').doc(req.uid);
+    const errors = [];
 
     // Pull: fetch TMDB details + write to Firestore.
     await Promise.all([
@@ -315,6 +345,7 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
           });
         } catch (e) {
           console.error('pull watchlist', id, e.message);
+          errors.push({ direction: 'pull', list: 'watchlist', id, message: e.message });
         }
       }),
       ...toAddToMarqueeSeen.map(async (id) => {
@@ -327,6 +358,7 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
           await userMovies.collection('watchlist').doc(id).delete();
         } catch (e) {
           console.error('pull seen', id, e.message);
+          errors.push({ direction: 'pull', list: 'seen', id, message: e.message });
         }
       }),
     ]);
@@ -334,16 +366,10 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
     // Push: send missing items to lists-app.
     await Promise.all([
       ...toPushToListsWatch.map((id) =>
-        pageBuilderRequest(conn.apiKey, 'PATCH', `/pages/${conn.watchlistPageId}/items/${id}`, {
-          tmdbid: Number(id),
-          linkType: 'MOVIE',
-        }).catch((e) => console.error('push watchlist', id, e.status)),
+        pushItem(conn.apiKey, conn.watchlistPageId, id, 'watchlist', errors),
       ),
       ...toPushToListsSeen.map((id) =>
-        pageBuilderRequest(conn.apiKey, 'PATCH', `/pages/${conn.seenPageId}/items/${id}`, {
-          tmdbid: Number(id),
-          linkType: 'MOVIE',
-        }).catch((e) => console.error('push seen', id, e.status)),
+        pushItem(conn.apiKey, conn.seenPageId, id, 'seen', errors),
       ),
     ]);
 
@@ -353,13 +379,14 @@ app.post('/api/me/connections/lists/sync', requireAuth, async (req, res) => {
         seen: toAddToMarqueeSeen.length,
       },
       pushed: {
-        watchlist: toPushToListsWatch.length,
-        seen: toPushToListsSeen.length,
+        watchlist: toPushToListsWatch.length - errors.filter((e) => e.direction === 'push' && e.list === 'watchlist').length,
+        seen: toPushToListsSeen.length - errors.filter((e) => e.direction === 'push' && e.list === 'seen').length,
       },
+      errors,
     });
   } catch (err) {
     console.error('sync failed', err);
-    res.status(500).json({ error: 'Sync failed' });
+    res.status(500).json({ error: 'Sync failed', detail: err.message });
   }
 });
 
