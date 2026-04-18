@@ -9,6 +9,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from './AuthContext';
+import { mirrorListChange } from '../api/marqueue';
 
 const MovieListContext = createContext();
 
@@ -57,6 +58,7 @@ export function MovieListProvider({ children }) {
     });
     // Remove from watchlist if present
     await deleteDoc(doc(db, 'userMovies', uid, 'watchlist', movie.movieId));
+    mirrorListChange({ list: 'seen', action: 'add', movieId: movie.movieId });
   };
 
   const addToWatchlist = async (movie) => {
@@ -64,14 +66,17 @@ export function MovieListProvider({ children }) {
       doc(db, 'userMovies', user.uid, 'watchlist', movie.movieId),
       { ...movie, addedAt: serverTimestamp() }
     );
+    mirrorListChange({ list: 'watchlist', action: 'add', movieId: movie.movieId });
   };
 
   const removeFromSeen = async (movieId) => {
     await deleteDoc(doc(db, 'userMovies', user.uid, 'seen', movieId));
+    mirrorListChange({ list: 'seen', action: 'remove', movieId });
   };
 
   const removeFromWatchlist = async (movieId) => {
     await deleteDoc(doc(db, 'userMovies', user.uid, 'watchlist', movieId));
+    mirrorListChange({ list: 'watchlist', action: 'remove', movieId });
   };
 
   const isInSeen = (movieId) => seen.some((m) => m.movieId === String(movieId));
