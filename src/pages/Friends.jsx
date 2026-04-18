@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../theme';
@@ -7,6 +7,14 @@ import { useFriends } from '../hooks/useFriends';
 import { useFriendLists } from '../hooks/useFriendLists';
 import { useMovieLists } from '../contexts/MovieListContext';
 import { IMG_BASE } from '../api/tmdb';
+import {
+  getListsConnection,
+  connectListsApp,
+  disconnectListsApp,
+  syncListsApp,
+} from '../api/marqueue';
+
+const LISTS_CONNECT_URL = 'https://lists.fcc.lol/connect?app=Marqueue';
 
 const Page = styled.div`
   padding: calc(${theme.headerHeight} + 32px) 8px 48px;
@@ -336,6 +344,157 @@ const CopyBtn = styled.button`
   }
 `;
 
+const ListsAppRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: ${theme.bgCard};
+  border-radius: ${theme.radius};
+`;
+
+const ListsAppStatus = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const ListsAppStatusLine = styled.div`
+  font-family: ${theme.fontDisplay};
+  font-size: 16px;
+  color: ${theme.text};
+`;
+
+const ListsAppStatusSub = styled.div`
+  font-size: 12px;
+  font-family: ${theme.font};
+  color: ${theme.textDimmed};
+`;
+
+function ListsAppSection() {
+  const [loading, setLoading] = useState(true);
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(null); // 'connect' | 'disconnect' | 'sync'
+  const [error, setError] = useState(null);
+  const [lastSync, setLastSync] = useState(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await getListsConnection();
+      setConnected(!!data.connected);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    function onMessage(e) {
+      if (e.data?.type !== 'lists-api-key' || !e.data.apiKey) return;
+      setBusy('connect');
+      setError(null);
+      connectListsApp(e.data.apiKey)
+        .then(() => setConnected(true))
+        .catch((err) => setError(err.message))
+        .finally(() => setBusy(null));
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  const handleConnect = () => {
+    setError(null);
+    window.open(
+      LISTS_CONNECT_URL,
+      'lists-connect',
+      'width=420,height=600,left=200,top=200',
+    );
+  };
+
+  const handleDisconnect = async () => {
+    setBusy('disconnect');
+    setError(null);
+    try {
+      await disconnectListsApp();
+      setConnected(false);
+      setLastSync(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSync = async () => {
+    setBusy('sync');
+    setError(null);
+    try {
+      const result = await syncListsApp();
+      setLastSync(result);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (loading) return null;
+
+  const syncSummary = lastSync
+    ? `Pulled ${lastSync.pulled.watchlist + lastSync.pulled.seen}, pushed ${
+        lastSync.pushed.watchlist + lastSync.pushed.seen
+      }`
+    : null;
+
+  return (
+    <Section>
+      <SectionTitle>Lists App</SectionTitle>
+      <ListsAppRow>
+        <ListsAppStatus>
+          <ListsAppStatusLine>
+            {connected ? 'Connected' : 'Not connected'}
+          </ListsAppStatusLine>
+          <ListsAppStatusSub>
+            {error
+              ? error
+              : syncSummary
+              ? syncSummary
+              : connected
+              ? 'Changes mirror automatically. Use Sync to pull in items added elsewhere.'
+              : 'Sign in to Lists App to sync your watchlist and seen movies.'}
+          </ListsAppStatusSub>
+        </ListsAppStatus>
+        {connected ? (
+          <ActionRow>
+            <SmallBtn onClick={handleSync} disabled={busy === 'sync'}>
+              {busy === 'sync' ? 'Syncing…' : 'Sync'}
+            </SmallBtn>
+            <SmallBtn
+              $color={theme.danger}
+              $bg={theme.dangerBg}
+              onClick={handleDisconnect}
+              disabled={busy === 'disconnect'}
+            >
+              {busy === 'disconnect' ? '…' : 'Disconnect'}
+            </SmallBtn>
+          </ActionRow>
+        ) : (
+          <Btn onClick={handleConnect} disabled={busy === 'connect'}>
+            {busy === 'connect' ? 'Connecting…' : 'Connect'}
+          </Btn>
+        )}
+      </ListsAppRow>
+    </Section>
+  );
+}
+
 function UserAvatarSmall({ photoURL, displayName }) {
   if (photoURL) return <PendingAvatar src={photoURL} alt={displayName} />;
   return (
@@ -484,6 +643,8 @@ export default function Friends() {
           ))}
         </Section>
       )}
+
+      <ListsAppSection />
 
       <Section>
         <SectionTitle>Invite Link</SectionTitle>
