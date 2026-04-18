@@ -7,9 +7,27 @@ import admin from 'firebase-admin';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-admin.initializeApp({
-  credential: admin.credential.applicationDefault(),
-});
+function initFirebaseAdmin() {
+  // Prefer inline JSON env var (easier to ship via deploy secrets);
+  // fall back to GOOGLE_APPLICATION_CREDENTIALS / application default.
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.cert(
+          JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT),
+        ),
+      });
+      return;
+    } catch (err) {
+      console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT', err.message);
+    }
+  }
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault(),
+  });
+}
+
+initFirebaseAdmin();
 const adminDb = admin.firestore();
 
 const PAGE_BUILDER_URL =
@@ -37,7 +55,8 @@ async function requireAuth(req, res, next) {
     req.uid = decoded.uid;
     next();
   } catch (err) {
-    res.status(401).json({ error: 'Invalid token' });
+    console.error('verifyIdToken failed:', err.code || err.message);
+    res.status(401).json({ error: 'Invalid token', code: err.code });
   }
 }
 
